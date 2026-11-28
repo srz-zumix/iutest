@@ -39,3 +39,11 @@ jobs:
             -DANDROID_STL=c++_static
       - name: build
         run: cmake --build ./android-build
+
+  android-status-check:
+    needs:
+      - android-build
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

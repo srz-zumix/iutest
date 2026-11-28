@@ -95,3 +95,12 @@ jobs:
         run: |
           make -C test clean
           make -C test OUTPUTXML=1 "${GTEST_OPTION}" GTEST_EXPECT_VER=${{ matrix.GTEST_EXPECT_VER }} GTEST_EXPECT_LATEST=${{ matrix.GTEST_EXPECT_LATEST }} "${MAKE_OPTION}" test
+
+  gtest-compat-status-check:
+    needs:
+      - prepare
+      - gtest-compat
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

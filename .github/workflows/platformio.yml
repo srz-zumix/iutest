@@ -27,3 +27,11 @@ jobs:
         env:
           PIO_ENV: ${{ matrix.target }}
         run: pio run --project-dir test/platformio --environment "$PIO_ENV"
+
+  platformio-status-check:
+    needs:
+      - build
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

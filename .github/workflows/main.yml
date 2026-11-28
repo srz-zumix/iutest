@@ -483,3 +483,24 @@ jobs:
       - name: Include What You Use
         run: |
           iwyu_tool.py -j2 -p ./cmake-build -- -Xiwyu --no_fwd_decls -Xiwyu --mapping_file=/opt/iwyu/gcc.symbols.imp
+
+  main-status-check:
+    needs:
+      - llvm-basic-test
+      - mingw-basic-test
+      - cmake-basic-test
+      - xcodebuild-test
+      - macos-test
+      - icpc-basic-test
+      - arm-none-eabi
+      - arm-linux-gnueabi
+      - earthly
+      - dagger
+      - infer
+      - clang-tidy
+      - lint-editorconfig
+      - iwyu
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

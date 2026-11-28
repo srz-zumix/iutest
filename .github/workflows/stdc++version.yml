@@ -60,3 +60,11 @@ jobs:
         with:
           report_paths: test/*.xml
         if: always()
+
+  stdcxx-version-status-check:
+    needs:
+      - stdc-versions-test
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

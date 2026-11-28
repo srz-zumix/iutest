@@ -250,3 +250,19 @@ jobs:
           persist-credentials: false
       - name: configcheck
         run: make -C test/configcheck ${{ matrix.target }}
+
+  config-tests-status-check:
+    needs:
+      - syntax-test
+      - default-test
+      - disabled-config-test
+      - nofeature-config-test
+      - mix-config-test
+      - config-test
+      - visualstudio-option-test
+      - docker-container-test
+      - configcheck
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

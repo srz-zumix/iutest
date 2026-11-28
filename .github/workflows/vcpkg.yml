@@ -62,3 +62,11 @@ jobs:
         shell: bash
         run: |
           find "${VCPKG_ROOT}/buildtrees/iutest" -name "*.log" -print -exec cat {} \; || true
+
+  vcpkg-status-check:
+    needs:
+      - port-test
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1
