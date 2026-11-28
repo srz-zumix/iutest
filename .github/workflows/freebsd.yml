@@ -47,3 +47,11 @@ jobs:
             gmake -C test report
         env:
           STDFLAG: ${{ matrix.stdflag }}
+
+  freebsd-status-check:
+    needs:
+      - freebsd-clang-test
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

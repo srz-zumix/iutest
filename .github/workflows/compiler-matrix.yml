@@ -286,3 +286,17 @@ jobs:
             make -C test clean && make -C test run_syntax_tests report STDFLAG_VALUE=c++98
             make -C test clean && make -C test run_syntax_tests report STDFLAG_VALUE=c++98 USE_GNU_EXTENSION=1
           '
+
+  compiler-matrix-status-check:
+    needs:
+      - gcc
+      - gcc-old
+      - gcc3
+      - clang
+      - clang-old
+      - clang-2_9
+      - cpp98-syntax
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

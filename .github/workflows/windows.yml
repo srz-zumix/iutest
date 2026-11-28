@@ -281,3 +281,20 @@ jobs:
       - name: docker teardown
         run: docker stop iutest-work
         if: always()
+
+  windows-status-check:
+    needs:
+      - visualstudio
+      - cygwin
+      - mingw
+      - nmake
+      - prefast
+      - windows-sample
+      - package
+      - nuget
+      - vcperf
+      - msvc-wine
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

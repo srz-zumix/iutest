@@ -383,3 +383,23 @@ jobs:
           make -C test showcxxversion showcxxmacros showstdlbfeatures
       - name: test
         run: make -C test test
+
+  linux-status-check:
+    needs:
+      - basic-test
+      - ubsan-test
+      - linker-test
+      - gcc-container-test
+      - use-lib-test
+      - sample-run
+      - minimum-tests
+      - optimize-test
+      - long-double-test
+      - scan-build
+      - arm64-test
+      - powerpc-test
+      - no-surrogatepair-test
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

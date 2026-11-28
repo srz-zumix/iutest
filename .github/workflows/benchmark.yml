@@ -66,3 +66,12 @@ jobs:
           make -C test/benchmark
       - name: benchmark
         run: make -C test bench
+
+  benchmark-status-check:
+    needs:
+      - all-tests
+      - benchmark
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1
