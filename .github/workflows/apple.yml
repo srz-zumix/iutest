@@ -92,3 +92,13 @@ jobs:
         run: |
           xcodebuild -project ios/iutest.xcodeproj -list
           xcodebuild -project ios/iutest.xcodeproj -parallelizeTargets build
+
+  apple-status-check:
+    needs:
+      - macos-stdversion-test
+      - xcode-build
+      - ios-build
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1
