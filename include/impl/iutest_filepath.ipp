@@ -24,6 +24,8 @@
 
 #if defined(IUTEST_OS_WINDOWS) && !defined(IUTEST_OS_WINDOWS_MOBILE)
 #  include <direct.h>
+#elif defined(IUTEST_OS_CYGWIN)
+#  include <fstream>
 #elif defined(IUTEST_OS_FREEBSD)
 #  include <sys/sysctl.h>
 #elif defined(IUTEST_OS_MAC) || defined(IUTEST_OS_IOS)
@@ -249,6 +251,12 @@ IUTEST_IPP_INLINE iuFilePath iuFilePath::GetExecFilePath()
         return iuFilePath();
     }
     return iuFilePath(path);
+#elif defined(IUTEST_OS_CYGWIN)
+    // Cygwin exposes the same path as /proc/self/exe in a readable file.
+    // Unlike readlink, reading it does not require POSIX feature macros.
+    ::std::ifstream file("/proc/self/exename", ::std::ios::binary);
+    ::std::string path;
+    return ::std::getline(file, path, '\0') ? iuFilePath(path) : iuFilePath();
 #elif defined(IUTEST_OS_SOLARIS)
     return iuFilePath(getexecname());
 #elif defined(IUTEST_OS_FREEBSD)
@@ -264,7 +272,7 @@ IUTEST_IPP_INLINE iuFilePath iuFilePath::GetExecFilePath()
     char buf[IUTEST_MAX_PATH];
     uint32_t length = sizeof(buf);
     return ::_NSGetExecutablePath(buf, &length) == 0 ? iuFilePath(buf) : iuFilePath();
-#elif (defined(IUTEST_OS_LINUX) || defined(IUTEST_OS_CYGWIN)) && IUTEST_HAS_HDR_UNISTD
+#elif defined(IUTEST_OS_LINUX) && IUTEST_HAS_HDR_UNISTD
 #if (defined(_POSIX_C_SOURCE) && _POSIX_C_SOURCE >= 200112L) \
     || (defined(_XOPEN_SOURCE) && _XOPEN_SOURCE >= 500) \
     || (defined(__BSD_VISIBLE) && __BSD_VISIBLE) \
