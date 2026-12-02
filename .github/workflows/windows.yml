@@ -1,11 +1,6 @@
 name: Windows Tests
 on:
   pull_request:
-    paths-ignore:
-      - '.github/copilot-instructions.md'
-      - '*.ini'
-      - '*.md'
-      - 'docs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
@@ -15,8 +10,24 @@ permissions:
   contents: read
 
 jobs:
+  path-filter:
+    uses: ./.github/workflows/path-filter.yml
+    permissions:
+      pull-requests: read
+    with:
+      predicate-quantifier: every
+      filters: |
+        tests:
+          - '**'
+          - '!.github/copilot-instructions.md'
+          - '!*.ini'
+          - '!*.md'
+          - '!docs/**'
+
   # AppVeyor VisualStudio job group migration
   visualstudio:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: ${{ matrix.os }} ${{ matrix.platform }} ${{ matrix.configuration }} (C++${{ matrix.cxx_standard }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -46,6 +57,8 @@ jobs:
 
   # AppVeyor Cygwin job group migration
   cygwin:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: cygwin (gnu extension ${{ matrix.use_gnu_extension }})
     runs-on: windows-latest
     permissions:
@@ -93,6 +106,8 @@ jobs:
 
   # AppVeyor MINGW job group migration
   mingw:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: mingw (gnu extension ${{ matrix.use_gnu_extension }})
     runs-on: windows-latest
     permissions:
@@ -141,6 +156,8 @@ jobs:
 
   # AppVeyor NMAKE job migration
   nmake:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: windows-latest
     permissions:
       contents: read
@@ -183,6 +200,8 @@ jobs:
 
   # AppVeyor Prefast (Code Analysis) job migration
   prefast:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -197,6 +216,8 @@ jobs:
 
   # AppVeyor Menu (windows sample) job migration
   windows-sample:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -208,6 +229,8 @@ jobs:
 
   # AppVeyor Package job migration
   package:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -223,6 +246,8 @@ jobs:
 
   # AppVeyor NuGet job migration
   nuget:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -238,6 +263,8 @@ jobs:
 
   # CircleCI vcperf job migration
   vcperf:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: windows-latest
     env:
       CMAKE: cmake
@@ -259,6 +286,8 @@ jobs:
 
   # CircleCI msvc_wine job migration
   msvc-wine:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -284,6 +313,7 @@ jobs:
 
   windows-status-check:
     needs:
+      - path-filter
       - visualstudio
       - cygwin
       - mingw

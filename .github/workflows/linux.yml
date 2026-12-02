@@ -1,11 +1,6 @@
 name: Linux Tests
 on:
   pull_request:
-    paths-ignore:
-      - '.github/copilot-instructions.md'
-      - '*.ini'
-      - '*.md'
-      - 'docs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
@@ -15,8 +10,24 @@ permissions:
   contents: read
 
 jobs:
+  path-filter:
+    uses: ./.github/workflows/path-filter.yml
+    permissions:
+      pull-requests: read
+    with:
+      predicate-quantifier: every
+      filters: |
+        tests:
+          - '**'
+          - '!.github/copilot-instructions.md'
+          - '!*.ini'
+          - '!*.md'
+          - '!docs/**'
+
   # basic test (Travis CI / Shippable / JFrog Pipelines migration)
   basic-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: basic (${{ matrix.compiler }})
     runs-on: ubuntu-latest
     permissions:
@@ -69,6 +80,8 @@ jobs:
         if: always()
 
   ubsan-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: ubsan (${{ matrix.compiler }})
     runs-on: ubuntu-latest
     strategy:
@@ -89,6 +102,8 @@ jobs:
         run: make -C test test
 
   linker-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: linker (${{ matrix.compiler }}, ${{ matrix.linker }})
     runs-on: ${{ matrix.linker == 'gold' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     strategy:
@@ -118,6 +133,8 @@ jobs:
 
   # gcc container std version test (Cirrus CI migration)
   gcc-container-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: gcc container (${{ matrix.stdflag }})
     runs-on: ubuntu-latest
     permissions:
@@ -160,6 +177,8 @@ jobs:
 
   # use lib test (Cirrus CI migration)
   use-lib-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     env:
       USE_LIB: 1
@@ -182,6 +201,8 @@ jobs:
 
   # sample run (Semaphore / Buddy migration)
   sample-run:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -201,6 +222,8 @@ jobs:
 
   # minimum tests (Semaphore migration)
   minimum-tests:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -213,6 +236,8 @@ jobs:
 
   # optimize option matrix (CircleCI migration)
   optimize-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: optimize ${{ matrix.compiler }} ${{ matrix.optimize }}
     runs-on: ubuntu-latest
     permissions:
@@ -253,6 +278,8 @@ jobs:
 
   # long double config test (Semaphore migration)
   long-double-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: long double (${{ matrix.defs }})
     runs-on: ubuntu-latest
     strategy:
@@ -284,6 +311,8 @@ jobs:
 
   # clang static analyzer (Semaphore migration)
   scan-build:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -302,6 +331,8 @@ jobs:
 
   # aarch64 native test (CircleCI arm migration)
   arm64-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
@@ -328,6 +359,8 @@ jobs:
         if: always()
 
   powerpc-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: PowerPC (${{ matrix.arch }})
     runs-on: ubuntu-24.04
     permissions:
@@ -371,6 +404,8 @@ jobs:
 
   # no surrogate pair test (Peakflow migration)
   no-surrogatepair-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     env:
       DEFS: -DNO_TEST_SURROGATEPAIR
@@ -386,6 +421,7 @@ jobs:
 
   linux-status-check:
     needs:
+      - path-filter
       - basic-test
       - ubsan-test
       - linker-test

@@ -1,11 +1,6 @@
 name: Apple Platform Tests
 on:
   pull_request:
-    paths-ignore:
-      - '.github/copilot-instructions.md'
-      - '*.ini'
-      - '*.md'
-      - 'docs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
@@ -15,8 +10,24 @@ permissions:
   contents: read
 
 jobs:
+  path-filter:
+    uses: ./.github/workflows/path-filter.yml
+    permissions:
+      pull-requests: read
+    with:
+      predicate-quantifier: every
+      filters: |
+        tests:
+          - '**'
+          - '!.github/copilot-instructions.md'
+          - '!*.ini'
+          - '!*.md'
+          - '!docs/**'
+
   # Cirrus CI macOS task migration
   macos-stdversion-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: macos (${{ matrix.stdflag }})
     runs-on: macos-latest
     permissions:
@@ -53,6 +64,8 @@ jobs:
 
   # Bitrise Mac workflow migration
   xcode-build:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
@@ -73,6 +86,8 @@ jobs:
 
   # Bitrise iOS workflow migration
   ios-build:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
@@ -95,6 +110,7 @@ jobs:
 
   apple-status-check:
     needs:
+      - path-filter
       - macos-stdversion-test
       - xcode-build
       - ios-build
