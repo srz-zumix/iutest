@@ -22,7 +22,7 @@ var searchData=
   ['signal_20handler_20compatibility_19',['Failure signal handler compatibility',['../da/d76/failuresignalhandler.html',1,'']]],
   ['sizeis_20',['SizeIs',['../d4/d14/group___m_a_t_c_h_e_r_s.html#gaa17286c6e255826fb3be232a7a6a6eea',1,'iutest::matchers']]],
   ['skip_5ftest_5fcount_21',['skip_test_count',['../de/d13/classiutest_1_1_unit_test.html#acad602ceb6e7c83f02761b35e89c1b26',1,'iutest::UnitTest::skip_test_count()'],['../d3/d87/classiutest_1_1_test_suite.html#acd266755c75cd6fa0ffc1b2fa8d39742',1,'iutest::TestSuite::skip_test_count()']]],
-  ['skipped_22',['skipped',['../d0/d7b/classiutest_1_1_test_result.html#ac81b17b10f442d5f7a1c0d3d87c214f0',1,'iutest::TestResult::Skipped()'],['../d8/d3c/classiutest_1_1_test_part_result.html#a1d21f1177edcc555c429c446c111fd59',1,'iutest::TestPartResult::skipped()']]],
+  ['skipped_22',['skipped',['../d8/d3c/classiutest_1_1_test_part_result.html#a1d21f1177edcc555c429c446c111fd59',1,'iutest::TestPartResult::skipped()'],['../d0/d7b/classiutest_1_1_test_result.html#ac81b17b10f442d5f7a1c0d3d87c214f0',1,'iutest::TestResult::Skipped()']]],
   ['srcdir_23',['SrcDir',['../d3/dda/namespaceiutest.html#a4b13a0f41bb967060a81758d1db62675',1,'iutest']]],
   ['stack_20frame_20flag_20compatibility_24',['Internal stack frame flag compatibility',['../dd/dd7/internalstackframes.html',1,'']]],
   ['start_5ftimestamp_25',['start_timestamp',['../de/d13/classiutest_1_1_unit_test.html#a900d4f9337a24d48d8e2cc0ab9314393',1,'iutest::UnitTest::start_timestamp()'],['../d3/d87/classiutest_1_1_test_suite.html#a711adab7646d90f227b7d8182f3a3ec5',1,'iutest::TestSuite::start_timestamp()']]],

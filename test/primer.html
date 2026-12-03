@@ -409,6 +409,10 @@ IUTEST_INSTANTIATE_TEST_SUITE_P(A, TestP
 </pre>
 </div>
       RandomValues の第一引数にパラメータの総数を指定します。（第二引数に乱数シードを指定可能）<br />
+      範囲を指定する場合は <code>::iutest::RandomValuesInRange(num, min, max, seed=0)</code> を使用します。<br />
+      整数・浮動小数点の両方で min と max を含む範囲から生成します。上限だけの場合は min に 0 を指定します。<br />
+      同じ型・範囲と 0 以外の seed を指定すると同じ値列になります。seed=0 は不定シードです。<br />
+      min &gt; max の場合は空になり、浮動小数点の境界は有限値である必要があります。<br />
       <br />
       また、特定の値を除いた乱数をパラメータにするなどフィルタリングにも対応しています。<br />
       この場合、::iutest::ValuesGen と ::iutest::RandomGenerator を使用します。<br />
@@ -603,7 +607,11 @@ IUTEST(ProdTest, Peep)
       <br />
       </li>
       <li>--iutest_output=junit[:path]<br />
-      junit 形式で XML 出力を行います。
+      junit 形式で XML 出力を行います。<br />
+      xml、junit ともに、既存のディレクトリを出力先に指定する場合は末尾にパス区切り文字を付けます
+      （例: <code>--iutest_output=xml:reports/</code>）。<br />
+      出力ファイル名は <code>実行ファイル名.xml</code> となり、同名のファイルがある場合は
+      <code>実行ファイル名_1.xml</code>、<code>実行ファイル名_2.xml</code> のように連番が付きます。
       </li>
       <li>--iutest_default_package_name<br />
       トップのパッケージ名を指定できます。

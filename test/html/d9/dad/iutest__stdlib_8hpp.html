@@ -86,40 +86,55 @@ $(function() {
 <a href="#details">[詳解]</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="../../d4/db0/iutest__config_8hpp_source.html">iutest_config.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="../../da/d92/iutest__stdlib__defs_8hpp_source.html">iutest_stdlib_defs.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="../../d9/d0b/iutest__type__traits_8hpp_source.html">iutest_type_traits.hpp</a>&quot;</code><br />
+<code>#include &lt;new&gt;</code><br />
+<code>#include &lt;exception&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 iutest_stdlib.hpp の依存先関係図:</div>
 <div class="dyncontent">
 <div class="center"><img src="../../da/d8f/iutest__stdlib_8hpp__incl.png" border="0" usemap="#ainternal_2iutest__stdlib_8hpp" alt=""/></div>
 <map name="ainternal_2iutest__stdlib_8hpp" id="ainternal_2iutest__stdlib_8hpp">
-<area shape="rect" title="stdlib" alt="" coords="83,5,267,31"/>
-<area shape="rect" href="../../d4/db0/iutest__config_8hpp.html" title="iris unit test config" alt="" coords="5,299,139,324"/>
-<area shape="poly" title=" " alt="" coords="155,33,125,52,90,79,57,113,32,153,25,189,26,218,33,250,42,269,54,287,50,290,38,272,28,252,21,218,20,189,27,151,53,110,86,75,122,48,152,29"/>
-<area shape="rect" href="../../da/d92/iutest__stdlib__defs_8hpp.html" title="stdlib detect defines" alt="" coords="343,79,508,104"/>
-<area shape="poly" title=" " alt="" coords="216,28,372,72,371,77,214,33"/>
-<area shape="poly" title=" " alt="" coords="343,96,260,101,172,110,95,127,67,139,49,154,40,168,35,185,36,220,47,256,60,285,56,288,42,258,31,221,30,184,35,166,45,150,65,135,94,122,171,105,259,95,343,91"/>
-<area shape="rect" href="../../dc/d2f/iutest__compiler_8hpp.html" title="iris unit test compiler 依存の吸収 ファイル" alt="" coords="59,152,210,177"/>
-<area shape="poly" title=" " alt="" coords="379,107,195,151,194,146,378,101"/>
-<area shape="rect" title=" " alt="" coords="234,152,321,177"/>
-<area shape="poly" title=" " alt="" coords="403,106,315,148,313,144,400,102"/>
-<area shape="rect" title=" " alt="" coords="345,152,415,177"/>
-<area shape="poly" title=" " alt="" coords="420,106,397,142,392,139,416,103"/>
-<area shape="rect" title=" " alt="" coords="439,152,505,177"/>
-<area shape="poly" title=" " alt="" coords="435,103,459,139,455,142,431,106"/>
-<area shape="rect" title=" " alt="" coords="529,152,599,177"/>
-<area shape="poly" title=" " alt="" coords="449,102,530,143,528,148,446,106"/>
-<area shape="rect" title=" " alt="" coords="624,152,683,177"/>
-<area shape="poly" title=" " alt="" coords="463,101,611,148,610,153,461,107"/>
-<area shape="rect" title=" " alt="" coords="707,152,786,177"/>
-<area shape="poly" title=" " alt="" coords="478,101,695,149,693,154,476,107"/>
-<area shape="rect" title=" " alt="" coords="810,152,881,177"/>
-<area shape="poly" title=" " alt="" coords="509,101,640,121,797,149,796,154,639,126,508,107"/>
-<area shape="poly" title=" " alt="" coords="128,179,100,226,80,286,75,284,95,224,124,176"/>
-<area shape="rect" href="../../da/d9f/iutest__platform_8hpp.html" title="iris unit test platform detection" alt="" coords="110,225,261,251"/>
-<area shape="poly" title=" " alt="" coords="145,176,171,213,167,216,141,179"/>
-<area shape="rect" href="../../d7/d02/iutest__pragma_8hpp.html" title="pragma macros" alt="" coords="285,225,429,251"/>
-<area shape="poly" title=" " alt="" coords="171,175,309,219,308,224,170,180"/>
-<area shape="poly" title=" " alt="" coords="169,253,103,294,100,289,166,248"/>
-<area shape="poly" title=" " alt="" coords="312,253,132,298,131,293,311,248"/>
+<area shape="rect" title="stdlib" alt="" coords="177,5,361,31"/>
+<area shape="rect" href="../../d4/db0/iutest__config_8hpp.html" title="iris unit test config" alt="" coords="91,372,224,397"/>
+<area shape="poly" title=" " alt="" coords="181,33,122,49,65,75,42,92,24,112,12,136,8,164,8,239,11,261,19,281,46,315,82,343,118,364,115,368,79,348,42,319,14,283,6,262,3,240,3,163,7,134,20,109,39,88,63,70,120,44,180,28"/>
+<area shape="rect" href="../../da/d92/iutest__stdlib__defs_8hpp.html" title="stdlib detect defines" alt="" coords="504,152,669,177"/>
+<area shape="poly" title=" " alt="" coords="272,31,278,67,285,86,298,102,329,119,377,133,491,152,490,157,376,138,327,124,294,106,281,89,273,68,267,32"/>
+<area shape="rect" href="../../d9/d0b/iutest__type__traits_8hpp_source.html" title=" " alt="" coords="67,79,231,104"/>
+<area shape="poly" title=" " alt="" coords="251,33,182,74,180,69,249,28"/>
+<area shape="rect" title=" " alt="" coords="307,79,357,104"/>
+<area shape="poly" title=" " alt="" coords="282,29,315,66,311,70,278,33"/>
+<area shape="rect" title=" " alt="" coords="381,79,467,104"/>
+<area shape="poly" title=" " alt="" coords="295,28,387,70,385,75,293,33"/>
+<area shape="poly" title=" " alt="" coords="620,175,649,188,674,205,690,227,691,239,686,252,658,279,614,302,558,322,494,339,358,364,238,379,238,374,358,359,493,334,557,317,612,297,655,275,682,249,686,239,685,229,671,209,646,193,618,180"/>
+<area shape="rect" href="../../dc/d2f/iutest__compiler_8hpp.html" title="iris unit test compiler 依存の吸収 ファイル" alt="" coords="145,225,295,251"/>
+<area shape="poly" title=" " alt="" coords="528,180,293,225,292,220,527,175"/>
+<area shape="rect" title=" " alt="" coords="747,225,834,251"/>
+<area shape="poly" title=" " alt="" coords="620,175,746,218,744,223,619,180"/>
+<area shape="rect" title=" " alt="" coords="858,225,929,251"/>
+<area shape="poly" title=" " alt="" coords="638,175,845,222,844,227,637,180"/>
+<area shape="rect" title=" " alt="" coords="953,225,1018,251"/>
+<area shape="poly" title=" " alt="" coords="667,175,791,195,939,222,938,228,790,200,666,180"/>
+<area shape="rect" title=" " alt="" coords="319,225,390,251"/>
+<area shape="poly" title=" " alt="" coords="550,180,404,224,402,219,549,175"/>
+<area shape="rect" title=" " alt="" coords="415,225,473,251"/>
+<area shape="poly" title=" " alt="" coords="565,180,481,221,478,217,563,175"/>
+<area shape="rect" title=" " alt="" coords="498,225,577,251"/>
+<area shape="poly" title=" " alt="" coords="581,179,555,216,551,213,576,176"/>
+<area shape="rect" title=" " alt="" coords="601,225,671,251"/>
+<area shape="poly" title=" " alt="" coords="597,176,622,213,618,216,593,179"/>
+<area shape="poly" title=" " alt="" coords="214,252,186,300,166,359,161,357,182,298,210,249"/>
+<area shape="rect" href="../../da/d9f/iutest__platform_8hpp.html" title="iris unit test platform detection" alt="" coords="195,299,346,324"/>
+<area shape="poly" title=" " alt="" coords="231,249,257,286,252,289,226,253"/>
+<area shape="rect" href="../../d7/d02/iutest__pragma_8hpp.html" title="pragma macros" alt="" coords="371,299,515,324"/>
+<area shape="poly" title=" " alt="" coords="257,248,395,292,393,297,255,253"/>
+<area shape="poly" title=" " alt="" coords="254,326,189,367,186,362,251,322"/>
+<area shape="poly" title=" " alt="" coords="397,327,217,371,216,366,396,321"/>
+<area shape="poly" title=" " alt="" coords="130,106,105,126,85,153,83,164,85,177,97,229,114,279,148,359,143,361,109,281,92,230,80,178,78,164,80,151,101,122,127,102"/>
+<area shape="poly" title=" " alt="" coords="172,102,198,122,220,151,227,182,227,211,222,211,222,182,215,153,194,126,169,106"/>
+<area shape="rect" href="../../d9/d6f/iutest__pp_8hpp.html" title="preprocessor definition" alt="" coords="94,152,205,177"/>
+<area shape="poly" title=" " alt="" coords="152,104,152,138,147,138,147,104"/>
+<area shape="poly" title=" " alt="" coords="148,178,136,226,135,262,138,298,152,359,147,360,133,299,129,262,131,225,143,177"/>
+<area shape="poly" title=" " alt="" coords="163,176,201,214,197,218,159,180"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -244,7 +259,7 @@ iutest_stdlib.hpp の依存先関係図:</div>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="../../d7/d38/structiutest_1_1tuples_1_1detail_1_1tuple__cast__copy__impl_1_1impl_3_01_n_00_01_n_01_4.html">iutest::tuples::detail::tuple_cast_copy_impl&lt; T, U &gt;::impl&lt; N, N &gt;</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="../../d3/d14/classiutest_1_1stl_1_1bad__optional__access.html">iutest::stl::bad_optional_access</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">any_cast の失敗例外  <a href="../../d3/d14/classiutest_1_1stl_1_1bad__optional__access.html#details">[詳解]</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exception thrown when accessing an empty optional.  <a href="../../d3/d14/classiutest_1_1stl_1_1bad__optional__access.html#details">[詳解]</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="../../d1/d9e/classiutest_1_1stl_1_1nullpot__t.html">iutest::stl::nullpot_t</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -298,7 +313,7 @@ This software is released under the new BSD License, see LICENSE </dd></dl>
 </div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-2026年11月25日(水) 15時10分31秒作成 - iutest / 構成: &#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+2026年12月03日(木) 17時45分28秒作成 - iutest / 構成: &#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
 </small></address>
 </body>
 </html>

@@ -1,20 +1,21 @@
 <map id="util/iutest_util_assertion.hpp" name="util/iutest_util_assertion.hpp">
 <area shape="rect" id="Node000001" title="iris unit test assertion 拡張 ファイル" alt="" coords="5,5,212,31"/>
-<area shape="rect" id="Node000002" href="$d4/db0/iutest__config_8hpp.html" title="iris unit test config" alt="" coords="149,313,282,339"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="111,31,111,70,117,118,132,194,144,226,164,264,194,302,190,305,160,267,139,228,127,196,111,119,106,70,106,31"/>
-<area shape="rect" id="Node000003" href="$d9/d0b/iutest__type__traits_8hpp_source.html" title=" " alt="" coords="127,79,253,119"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="123,29,163,67,159,71,119,33"/>
-<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="181,120,170,142,162,167,162,192,167,229,179,264,200,301,196,304,174,266,162,230,157,192,157,166,165,140,176,118"/>
-<area shape="rect" id="Node000004" href="$dc/d2f/iutest__compiler_8hpp.html" title="iris unit test compiler 依存の吸収 ファイル" alt="" coords="172,167,323,192"/>
-<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="206,117,233,154,229,157,202,120"/>
-<area shape="rect" id="Node000007" href="$d9/d6f/iutest__pp_8hpp.html" title="preprocessor definition" alt="" coords="423,167,533,192"/>
-<area shape="poly" id="edge10_Node000003_Node000007" title=" " alt="" coords="254,115,424,161,422,166,253,120"/>
-<area shape="poly" id="edge5_Node000004_Node000002" title=" " alt="" coords="230,194,206,214,187,241,184,256,186,271,200,301,195,303,181,273,179,256,182,239,202,210,227,190"/>
-<area shape="rect" id="Node000005" href="$da/d9f/iutest__platform_8hpp.html" title="iris unit test platform detection" alt="" coords="197,240,348,265"/>
-<area shape="poly" id="edge6_Node000004_Node000005" title=" " alt="" coords="254,191,267,226,262,228,249,193"/>
-<area shape="rect" id="Node000006" href="$d7/d02/iutest__pragma_8hpp.html" title="pragma macros" alt="" coords="373,240,517,265"/>
-<area shape="poly" id="edge8_Node000004_Node000006" title=" " alt="" coords="280,190,400,233,399,238,278,195"/>
-<area shape="poly" id="edge7_Node000005_Node000002" title=" " alt="" coords="265,267,235,304,231,301,261,264"/>
-<area shape="poly" id="edge9_Node000006_Node000002" title=" " alt="" coords="409,268,267,312,265,307,407,263"/>
-<area shape="poly" id="edge11_Node000007_Node000002" title=" " alt="" coords="495,190,513,205,529,225,537,246,536,257,531,267,515,280,493,290,433,307,363,317,296,323,295,318,363,312,432,301,491,285,512,275,527,264,531,255,532,247,524,227,509,209,492,194"/>
+<area shape="rect" id="Node000002" href="$d4/db0/iutest__config_8hpp.html" title="iris unit test config" alt="" coords="139,387,273,412"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,32,71,93,57,134,51,178,51,254,54,276,62,296,90,331,127,358,165,379,162,383,124,363,87,335,58,298,49,277,46,254,46,178,52,133,66,91,99,29"/>
+<area shape="rect" id="Node000003" href="$d9/d0b/iutest__type__traits_8hpp_source.html" title=" " alt="" coords="89,79,216,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="117,30,138,65,133,68,113,32"/>
+<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="153,119,151,215,156,277,170,338,190,374,185,377,165,340,151,278,145,215,148,119"/>
+<area shape="rect" id="Node000004" href="$dc/d2f/iutest__compiler_8hpp.html" title="iris unit test compiler 依存の吸収 ファイル" alt="" coords="179,240,329,265"/>
+<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="159,118,170,153,188,191,206,212,227,230,224,234,203,216,184,193,165,155,154,120"/>
+<area shape="rect" id="Node000007" href="$d9/d6f/iutest__pp_8hpp.html" title="preprocessor definition" alt="" coords="199,167,309,192"/>
+<area shape="poly" id="edge10_Node000003_Node000007" title=" " alt="" coords="179,117,229,156,226,160,176,121"/>
+<area shape="poly" id="edge5_Node000004_Node000002" title=" " alt="" coords="230,268,201,287,188,300,178,314,174,329,176,344,190,374,185,376,171,346,169,329,173,312,184,296,197,283,227,263"/>
+<area shape="rect" id="Node000005" href="$da/d9f/iutest__platform_8hpp.html" title="iris unit test platform detection" alt="" coords="188,313,339,339"/>
+<area shape="poly" id="edge6_Node000004_Node000005" title=" " alt="" coords="258,265,263,299,257,300,253,266"/>
+<area shape="rect" id="Node000006" href="$d7/d02/iutest__pragma_8hpp.html" title="pragma macros" alt="" coords="363,313,507,339"/>
+<area shape="poly" id="edge8_Node000004_Node000006" title=" " alt="" coords="284,263,394,306,392,311,282,268"/>
+<area shape="poly" id="edge7_Node000005_Node000002" title=" " alt="" coords="256,341,226,378,222,374,252,337"/>
+<area shape="poly" id="edge9_Node000006_Node000002" title=" " alt="" coords="399,341,257,385,256,380,398,336"/>
+<area shape="poly" id="edge11_Node000007_Node000002" title=" " alt="" coords="310,188,393,209,436,223,476,240,509,260,530,284,535,297,536,311,531,325,521,340,506,353,483,364,423,380,354,391,286,397,286,391,353,385,422,375,481,359,503,349,517,337,526,323,530,310,530,298,525,287,505,265,474,245,434,228,391,214,309,193"/>
+<area shape="poly" id="edge12_Node000007_Node000004" title=" " alt="" coords="257,192,257,226,251,226,251,192"/>
 </map>

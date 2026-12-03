@@ -8,7 +8,7 @@ var indexSectionsWithContent =
   5: "_tv",
   6: "bcimpstu",
   7: "kot",
-  8: "bcdfkmoprstvw",
+  8: "bcdfkmopqrstvw",
   9: "au",
   10: "ai",
   11: "acefgilmoptアテ値型",
