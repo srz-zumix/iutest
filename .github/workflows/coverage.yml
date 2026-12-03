@@ -1,13 +1,6 @@
 name: Coverage
 on:
   pull_request:
-    paths-ignore:
-      - '.github/copilot-instructions.md'
-      - '*.ini'
-      - '*.md'
-      - 'docs/**'
-      - '*.yml'
-      - '*.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
@@ -17,12 +10,29 @@ permissions:
   contents: read
 
 jobs:
+  path-filter:
+    uses: ./.github/workflows/path-filter.yml
+    permissions:
+      pull-requests: read
+    with:
+      predicate-quantifier: every
+      filters: |
+        tests:
+          - '**'
+          - '!.github/copilot-instructions.md'
+          - '!*.ini'
+          - '!*.md'
+          - '!docs/**'
+          - '!*.yml'
+          - '!*.yaml'
+
   codecov:
+    needs: path-filter
     runs-on: ubuntu-latest
     # jobs.*.if では env 参照できない
     # act の場合 github.ref_protected がないのでそれを利用
     # act では実行しない
-    if: github.ref_protected != null
+    if: needs.path-filter.outputs.run-tests == 'true' && github.ref_protected != null
     env:
       USE_COVERAGE: gcov
       DEFS: -DIUTEST_FORCE_COLORCONSOLE=1
@@ -58,11 +68,12 @@ jobs:
         verbose: true
 
   coveralls:
+    needs: path-filter
     runs-on: ubuntu-latest
     # jobs.*.if では env 参照できない
     # act の場合 github.ref_protected がないのでそれを利用
     # act では実行しない
-    if: github.ref_protected != null
+    if: needs.path-filter.outputs.run-tests == 'true' && github.ref_protected != null
     env:
       USE_COVERAGE: lcov
     steps:
@@ -99,3 +110,13 @@ jobs:
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
         path-to-lcov: test/coverage.info
+
+  coverage-status-check:
+    needs:
+      - path-filter
+      - codecov
+      - coveralls
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

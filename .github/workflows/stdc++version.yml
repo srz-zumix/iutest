@@ -1,12 +1,6 @@
 name: Std C++ Version Tests
 on:
   pull_request:
-    paths-ignore:
-      - '.github/copilot-instructions.md'
-      - '*.ini'
-      - '*.md'
-      - '*.yml'
-      - '*.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
@@ -18,7 +12,24 @@ permissions:
   checks: write
 
 jobs:
+  path-filter:
+    uses: ./.github/workflows/path-filter.yml
+    permissions:
+      pull-requests: read
+    with:
+      predicate-quantifier: every
+      filters: |
+        tests:
+          - '**'
+          - '!.github/copilot-instructions.md'
+          - '!*.ini'
+          - '!*.md'
+          - '!*.yml'
+          - '!*.yaml'
+
   stdc-versions-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -60,3 +71,12 @@ jobs:
         with:
           report_paths: test/*.xml
         if: always()
+
+  stdcxx-version-status-check:
+    needs:
+      - path-filter
+      - stdc-versions-test
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

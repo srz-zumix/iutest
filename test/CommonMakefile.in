@@ -62,6 +62,7 @@ EXTENSIONTESTS_TEST_SRCS= \
 		param_test_with_any_tests.cpp \
 		pp_tests.cpp \
 		random_values_tests.cpp \
+		random_values_in_range_tests.cpp \
 		values_gen_tests.cpp \
 		variadic_templates_tests.cpp \
 
@@ -140,10 +141,12 @@ TEST_TARGETS= \
 		$(OUTDIR)/show_internal_stack_frames_tests \
 		$(OUTDIR)/flagfile_gtest_tests \
 		$(OUTDIR)/floatingpoint_tests \
+		$(OUTDIR)/floatingpoint_bits_tests \
 		$(OUTDIR)/floatingpoint_printers_tests \
 		$(OUTDIR)/gtest_version_tests \
 		$(OUTDIR)/gtest_param_macro_tests \
 		$(OUTDIR)/gtest_stringify_tests \
+		$(OUTDIR)/esp_platform_tests \
 		$(OUTDIR)/gtest_alias_tests \
 		$(OUTDIR)/typed_test_name_generator_tests \
 		$(OUTDIR)/time_in_millis_tests \
@@ -257,9 +260,11 @@ TARGETS_IUTEST_ONLY = \
 		$(OUTDIR)/invalid_both_suite_and_case_set_up_tests \
 		$(OUTDIR)/invalid_both_suite_and_case_teardown_tests \
 		$(OUTDIR)/invalid_locale_ctype_tests \
+		$(OUTDIR)/optional_tests \
 		$(OUTDIR)/ostream_formatter_tests \
 		$(OUTDIR)/output_long_type_param_tests \
 		$(OUTDIR)/output_tests \
+		$(OUTDIR)/output_xml_directory_tests \
 		$(OUTDIR)/output_xml_invalid_path_tests \
 		$(OUTDIR)/output_xml_repeat_tests \
 		$(OUTDIR)/param_test_name_invalid_tests \

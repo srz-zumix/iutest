@@ -1,15 +1,6 @@
 name: Google Test Compatible
 on:
   pull_request:
-    paths-ignore:
-      - '.github/copilot-instructions.md'
-      - '*.ini'
-      - '*.md'
-      - '*.yml'
-      - '*.yaml'
-      - '.github/**'
-      - '!.github/workflows/gtest-compat.yml'
-      - 'docs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
@@ -19,17 +10,40 @@ permissions:
   contents: read
 
 jobs:
+  path-filter:
+    uses: ./.github/workflows/path-filter.yml
+    permissions:
+      pull-requests: read
+    with:
+      predicate-quantifier: every
+      filters: |
+        tests:
+          - '**'
+          - '!.github/copilot-instructions.md'
+          - '!*.ini'
+          - '!*.md'
+          - '!*.yml'
+          - '!*.yaml'
+          - '!.github/**'
+          - '!docs/**'
+        workflow:
+          - '.github/workflows/gtest-compat.yml'
+
   prepare:
+    needs: path-filter
     runs-on: ubuntu-latest
     env:
       HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
     if: >
+      needs.path-filter.outputs.run-tests == 'true' &&
       ! contains(github.event.head_commit.message, '[ci skip gtest]')
     steps:
       - run: |
           echo "$HEAD_COMMIT_MESSAGE"
 
   gtest-compat:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     strategy:
@@ -96,3 +110,13 @@ jobs:
         run: |
           make -C test clean
           make -C test OUTPUTXML=1 "${GTEST_OPTION}" GTEST_EXPECT_VER=${{ matrix.GTEST_EXPECT_VER }} GTEST_EXPECT_LATEST=${{ matrix.GTEST_EXPECT_LATEST }} "${MAKE_OPTION}" test
+
+  gtest-compat-status-check:
+    needs:
+      - path-filter
+      - prepare
+      - gtest-compat
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1
