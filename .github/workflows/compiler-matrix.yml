@@ -1,11 +1,6 @@
 name: Compiler Matrix Tests
 on:
   pull_request:
-    paths-ignore:
-      - '.github/copilot-instructions.md'
-      - '*.ini'
-      - '*.md'
-      - 'docs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
@@ -23,8 +18,24 @@ env:
     && make -C test report
 
 jobs:
+  path-filter:
+    uses: ./.github/workflows/path-filter.yml
+    permissions:
+      pull-requests: read
+    with:
+      predicate-quantifier: every
+      filters: |
+        tests:
+          - '**'
+          - '!.github/copilot-instructions.md'
+          - '!*.ini'
+          - '!*.md'
+          - '!docs/**'
+
   # Drone gcc-matrix migration
   gcc:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: gcc ${{ matrix.version }}
     runs-on: ubuntu-latest
     permissions:
@@ -69,6 +80,8 @@ jobs:
 
   # Drone gcc-old-matrix migration
   gcc-old:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: gcc ${{ matrix.version }}
     runs-on: ubuntu-latest
     permissions:
@@ -106,6 +119,8 @@ jobs:
 
   # Drone / RazorOps gcc3 test migration
   gcc3:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: gcc 3 (centos5)
     runs-on: ubuntu-latest
     permissions:
@@ -137,6 +152,8 @@ jobs:
 
   # Drone clang-matrix migration
   clang:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: clang ${{ matrix.version }}
     runs-on: ubuntu-latest
     permissions:
@@ -180,6 +197,8 @@ jobs:
 
   # Drone clang-old-matrix migration
   clang-old:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: clang ${{ matrix.version }}
     runs-on: ubuntu-latest
     permissions:
@@ -213,6 +232,8 @@ jobs:
         if: always()
 
   clang-2_9:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: clang 2.9
     runs-on: ubuntu-latest
     permissions:
@@ -247,6 +268,8 @@ jobs:
 
   # Drone cpp98 pipeline migration
   cpp98-syntax:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: c++98 syntax (${{ matrix.image }})
     runs-on: ubuntu-latest
     strategy:
@@ -289,6 +312,7 @@ jobs:
 
   compiler-matrix-status-check:
     needs:
+      - path-filter
       - gcc
       - gcc-old
       - gcc3

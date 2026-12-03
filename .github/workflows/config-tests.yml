@@ -1,11 +1,6 @@
 name: Config Tests
 on:
   pull_request:
-    paths-ignore:
-      - '.github/copilot-instructions.md'
-      - '*.ini'
-      - '*.md'
-      - 'docs/**'
   workflow_dispatch:
 
 concurrency:
@@ -16,8 +11,24 @@ permissions:
   contents: read
 
 jobs:
+  path-filter:
+    uses: ./.github/workflows/path-filter.yml
+    permissions:
+      pull-requests: read
+    with:
+      predicate-quantifier: every
+      filters: |
+        tests:
+          - '**'
+          - '!.github/copilot-instructions.md'
+          - '!*.ini'
+          - '!*.md'
+          - '!docs/**'
+
   # Azure Pipelines Precheck stage migration
   syntax-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -29,7 +40,8 @@ jobs:
   # Azure Pipelines Test stage migration
   default-test:
     runs-on: ubuntu-latest
-    needs: syntax-test
+    needs: [path-filter, syntax-test]
+    if: needs.path-filter.outputs.run-tests == 'true'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,7 +54,8 @@ jobs:
   disabled-config-test:
     name: disabled ${{ matrix.config }}
     runs-on: ubuntu-latest
-    needs: syntax-test
+    needs: [path-filter, syntax-test]
+    if: needs.path-filter.outputs.run-tests == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -118,7 +131,8 @@ jobs:
   nofeature-config-test:
     name: nofeature ${{ matrix.config }}
     runs-on: ubuntu-latest
-    needs: syntax-test
+    needs: [path-filter, syntax-test]
+    if: needs.path-filter.outputs.run-tests == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -143,7 +157,8 @@ jobs:
   mix-config-test:
     name: mix ${{ matrix.name }}
     runs-on: ubuntu-latest
-    needs: syntax-test
+    needs: [path-filter, syntax-test]
+    if: needs.path-filter.outputs.run-tests == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -167,7 +182,8 @@ jobs:
   config-test:
     name: config ${{ matrix.name }}
     runs-on: ubuntu-latest
-    needs: syntax-test
+    needs: [path-filter, syntax-test]
+    if: needs.path-filter.outputs.run-tests == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -187,7 +203,8 @@ jobs:
   visualstudio-option-test:
     name: msvc ${{ matrix.name }}
     runs-on: windows-latest
-    needs: syntax-test
+    needs: [path-filter, syntax-test]
+    if: needs.path-filter.outputs.run-tests == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -214,7 +231,8 @@ jobs:
   # Azure Pipelines DockerContaierTest stage migration
   docker-container-test:
     runs-on: ubuntu-latest
-    needs: syntax-test
+    needs: [path-filter, syntax-test]
+    if: needs.path-filter.outputs.run-tests == 'true'
     container:
       image: rikorose/gcc-cmake:gcc-10
       credentials:
@@ -233,6 +251,8 @@ jobs:
 
   # Jenkins config-test stage migration (manual run only)
   configcheck:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: configcheck ${{ matrix.target }}
     runs-on: ubuntu-latest
     strategy:
@@ -253,6 +273,7 @@ jobs:
 
   config-tests-status-check:
     needs:
+      - path-filter
       - syntax-test
       - default-test
       - disabled-config-test
