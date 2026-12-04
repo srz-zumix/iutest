@@ -287,9 +287,8 @@ jobs:
   # CircleCI msvc_wine job migration
   msvc-wine:
     needs: path-filter
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 60
     steps:
       - name: Login to DockerHub
