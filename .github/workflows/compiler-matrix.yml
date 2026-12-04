@@ -35,10 +35,9 @@ jobs:
   # Drone gcc-matrix migration
   gcc:
     needs: path-filter
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     name: gcc ${{ matrix.version }}
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
       checks: write
@@ -82,10 +81,9 @@ jobs:
   # Drone gcc-old-matrix migration
   gcc-old:
     needs: path-filter
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     name: gcc ${{ matrix.version }}
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
       checks: write
@@ -122,10 +120,9 @@ jobs:
   # Drone / RazorOps gcc3 test migration
   gcc3:
     needs: path-filter
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     name: gcc 3 (centos5)
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
       checks: write
@@ -156,10 +153,9 @@ jobs:
   # Drone clang-matrix migration
   clang:
     needs: path-filter
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     name: clang ${{ matrix.version }}
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
       checks: write
@@ -202,10 +198,9 @@ jobs:
   # Drone clang-old-matrix migration
   clang-old:
     needs: path-filter
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     name: clang ${{ matrix.version }}
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
       checks: write
@@ -238,10 +233,9 @@ jobs:
 
   clang-2_9:
     needs: path-filter
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     name: clang 2.9
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
       checks: write
@@ -275,10 +269,9 @@ jobs:
   # Drone cpp98 pipeline migration
   cpp98-syntax:
     needs: path-filter
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     name: c++98 syntax (${{ matrix.image }})
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     strategy:
       fail-fast: false
       matrix:
