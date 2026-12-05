@@ -1,0 +1,40 @@
+name: CUDA
+on:
+  pull_request:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cuda-host:
+    name: nvcc build and host tests (no GPU)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CUDA_IMAGE: nvidia/cuda:12.6.3-devel-ubuntu22.04@sha256:d49bb8a4ff97fb5fe477947a3f02aa8c0a53eae77e11f00ec28618a0bcaa2ad1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build both CUDA programs, run only the host sample
+        run: |
+          docker run --rm --network none --entrypoint bash \
+            --user "$(id -u):$(id -g)" --volume "$GITHUB_WORKSPACE:/work" \
+            --workdir /work/projects/cuda "$CUDA_IMAGE" -euc '
+              cat /etc/os-release
+              nvcc --version
+              g++ --version
+              make -j2 all cuda_kernel_smoke NVCCFLAGS="-ccbin=g++ -std=c++17 -arch=sm_75"
+              make run RUN_OPTION=--iutest_fail_if_no_test_selected
+
+              make -q all cuda_kernel_smoke
+              for source in ../../samples/main.cu ../../samples/assertion.cpp; do
+                echo "Checking rebuild after changing $source"
+                status=0
+                make -q -W "$source" sample || status=$?
+                test "$status" -eq 1
+              done
+            '
