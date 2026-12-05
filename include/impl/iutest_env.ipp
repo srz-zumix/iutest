@@ -19,6 +19,7 @@
 // include
 #include "../iutest_env.hpp"
 #include "../internal/iutest_file.hpp"
+#include <errno.h>
 
 namespace iutest
 {
@@ -260,6 +261,10 @@ IUTEST_IPP_INLINE bool TestEnv::ParseIutestOptionCommandLineElemA(const char* st
             return true;
         }
     }
+    if( detail::IsStringForwardMatching(str, "stack_trace_depth=") )
+    {
+        return ParseStackTraceDepthOption(ParseOptionSettingStr(str));
+    }
     if( detail::IsStringForwardMatching(str, "filter") )
     {
         return ParseFilterOption(ParseOptionSettingStr(str));
@@ -301,6 +306,19 @@ IUTEST_IPP_INLINE bool TestEnv::ParseIutestOptionCommandLineElemA(const char* st
     return false;
 }
 
+IUTEST_IPP_INLINE bool TestEnv::ParseStackTraceDepthOption(const char* option)
+{
+    char* end = NULL;
+    errno = 0;
+    const long depth = strtol(option, &end, 10);
+    if( errno == ERANGE || end == option || *end != '\0' || depth < INT_MIN || depth > INT_MAX )
+    {
+        return false;
+    }
+    get_vars().m_stack_trace_depth = static_cast<int>(depth);
+    return true;
+}
+
 IUTEST_IPP_INLINE bool TestEnv::SetFlag(int enable, int mask)
 {
     TestFlag::SetFlag(enable, mask);
@@ -315,6 +333,11 @@ IUTEST_IPP_INLINE void TestEnv::LoadEnvironmentVariable()
         if( detail::GetEnvironmentVariable("TESTBRIDGE_TEST_RUNNER_FAIL_FAST", var) )
         {
             TestFlag::SetFlag(TestFlag::FAIL_FAST, var == "1" ? TestFlag::MASK : ~TestFlag::FAIL_FAST);
+        }
+        if( detail::GetEnvironmentVariable("IUTEST_STACK_TRACE_DEPTH", var)
+            || detail::GetEnvironmentVariable("GTEST_STACK_TRACE_DEPTH", var) )
+        {
+            ParseStackTraceDepthOption(var.c_str());
         }
         if( detail::GetEnvironmentVariable("IUTEST_INSTALL_FAILURE_SIGNAL_HANDLER", var)
             || detail::GetEnvironmentVariable("GTEST_INSTALL_FAILURE_SIGNAL_HANDLER", var) )

@@ -35,6 +35,7 @@
  *          break_on_failure (bool)\n
  *          install_failure_signal_handler (bool)\n
  *          show_internal_stack_frames (bool)\n
+ *          stack_trace_depth (int, default: 100; stored for compatibility only)\n
  *          fail_fast (bool)\n
  *          throw_on_failure (bool)\n
  *          warning_into_error (bool)\n
@@ -334,9 +335,21 @@ public:
         operator int() const { return get_repeat_count(); }
     } repeat;
 
+    /**
+     * @private
+     * @brief   stack trace depth flag proxy
+    */
+    typedef class StackTraceDepthSet
+    {
+    public:
+        StackTraceDepthSet& operator = (int depth) { get_vars().m_stack_trace_depth = depth; return *this; }
+        operator int() const { return get_vars().m_stack_trace_depth; }
+    } stack_trace_depth;
+
 #if defined(IUTEST_NO_PRIVATE_IN_AGGREGATE)
     friend class RandomSeedSet;
     friend class RepeatCountSet;
+    friend class StackTraceDepthSet;
 #endif
 
     template<typename T>
@@ -362,6 +375,7 @@ private:
             , m_current_random_seed(0)
             , m_before_origin_random_seed(0)
             , m_repeat_count(1)
+            , m_stack_trace_depth(100)
             , m_testpartresult_reporter(NULL)
             , m_locale_ctype("")
         {}
@@ -369,6 +383,7 @@ private:
         unsigned int        m_current_random_seed;
         unsigned int        m_before_origin_random_seed;
         int                 m_repeat_count;
+        int                 m_stack_trace_depth;
         StateVariable< ::std::string >  m_output_option;
         ::std::string       m_test_filter;
         ::std::string       m_flagfile;
@@ -396,6 +411,7 @@ public:
         TestFlag::ScopedGuard m_flags;
         unsigned int m_random_seed;
         int m_repeat_count;
+        int m_stack_trace_depth;
         StateVariable< ::std::string > m_output_option;
         ::std::string m_test_filter;
         ::std::string m_flagfile;
@@ -408,6 +424,7 @@ public:
         ScopedFlagGuard()
             : m_random_seed(get_vars().m_random_seed)
             , m_repeat_count(get_vars().m_repeat_count)
+            , m_stack_trace_depth(get_vars().m_stack_trace_depth)
             , m_output_option(get_vars().m_output_option)
             , m_test_filter(get_vars().m_test_filter)
             , m_flagfile(get_vars().m_flagfile)
@@ -422,6 +439,7 @@ public:
             Variable& vars = get_vars();
             vars.m_random_seed = m_random_seed;
             vars.m_repeat_count = m_repeat_count;
+            vars.m_stack_trace_depth = m_stack_trace_depth;
             vars.m_output_option = m_output_option;
             vars.m_test_filter = m_test_filter;
             vars.m_flagfile = m_flagfile;
@@ -843,6 +861,7 @@ private:
     }
     static bool ParseCommandLineElemA(const char* str);
     static bool ParseIutestOptionCommandLineElemA(const char* str);
+    static bool ParseStackTraceDepthOption(const char* option);
     static bool SetFlag(int enable, int mask = -1);
 
 private:

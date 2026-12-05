@@ -88,6 +88,9 @@ inline void iuOptionMessage::ShowHelp()
         "    --iutest_repeat=<count>\n"
         "            : Set the number of repetitions of the test.\n"
         "              use a negative count to repeat forever.\n"
+        "    --iutest_stack_trace_depth=<depth>\n"
+        "            : Store the stack trace depth for GoogleTest compatibility (default: 100).\n"
+        "              Native iutest does not display stack traces.\n"
         "    --iutest_recreate_environments_when_repeating[=0|1]\n"
         "            : Set up and tear down global environments on every repetition (default: 1).\n"
 #if IUTEST_HAS_STREAM_RESULT

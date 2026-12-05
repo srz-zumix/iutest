@@ -40,6 +40,7 @@ int SetUpEnvironmentImpl(void)
 #endif
     if( ::iutest::internal::posix::PutEnv(ENV_PREFIX "BRIEF=1") == -1 ) return -1;
     if( ::iutest::internal::posix::PutEnv(ENV_PREFIX "REPEAT=2") == -1 ) return -1;
+    if( ::iutest::internal::posix::PutEnv(ENV_PREFIX "STACK_TRACE_DEPTH=42") == -1 ) return -1;
     if( ::iutest::internal::posix::PutEnv(ENV_PREFIX "FILTER=Flag*") == -1 ) return -1;
     if( ::iutest::internal::posix::PutEnv(ENV_PREFIX "OUTPUT=test") == -1 ) return -1;
     if( ::iutest::internal::posix::PutEnv("XML_OUTPUT_FILE=hoge") == -1 ) return -1; // OUTPUT environment takes precedence
@@ -100,6 +101,7 @@ IUTEST(FlagTest, Check)
 
     IUTEST_EXPECT_EQ( 200u, ::iutest::IUTEST_FLAG(random_seed) );
     IUTEST_EXPECT_EQ(   2 , ::iutest::IUTEST_FLAG(repeat) );
+    IUTEST_EXPECT_EQ(  42 , IUTEST_FLAG_GET(stack_trace_depth) );
 
     IUTEST_EXPECT_STREQ( "Flag*", ::iutest::IUTEST_FLAG(filter).c_str() );
     IUTEST_EXPECT_STREQ( "test", ::iutest::IUTEST_FLAG(output).c_str() );
