@@ -248,7 +248,7 @@ jobs:
 
   icpc-basic-test:
     needs: path-filter
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -292,7 +292,7 @@ jobs:
 
   arm-none-eabi:
     needs: path-filter
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     permissions:
       contents: read
       checks: write
@@ -335,7 +335,7 @@ jobs:
 
   arm-linux-gnueabi:
     needs: path-filter
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -373,7 +373,7 @@ jobs:
   #===================================================================
   earthly:
     needs: path-filter
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - uses: earthly/actions-setup@43211c7a0eae5344d6d79fb4aaf209c8f8866203 # v1.0.13
@@ -501,7 +501,7 @@ jobs:
         username: ${{ secrets.DOCKERHUB_USERNAME }}
         password: ${{ secrets.DOCKERHUB_TOKEN }}
     needs: [path-filter, lint-editorconfig]
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     steps:
       - uses: actions/checkout@v7
         with:

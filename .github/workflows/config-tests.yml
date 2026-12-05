@@ -232,7 +232,7 @@ jobs:
   docker-container-test:
     runs-on: ubuntu-latest
     needs: [path-filter, syntax-test]
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     container:
       image: rikorose/gcc-cmake:gcc-10
       credentials:

@@ -134,7 +134,7 @@ jobs:
   # gcc container std version test (Cirrus CI migration)
   gcc-container-test:
     needs: path-filter
-    if: needs.path-filter.outputs.run-tests == 'true'
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     name: gcc container (${{ matrix.stdflag }})
     runs-on: ubuntu-latest
     permissions:

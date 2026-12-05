@@ -18,4 +18,4 @@ runs:
     - name: set path
       shell: bash
       run: |
-        echo "C:\Program Files\LLVM\bin" >> $GITHUB_PATH
+        printf '%s\n' 'C:\Program Files\LLVM\bin' >> "$GITHUB_PATH"
