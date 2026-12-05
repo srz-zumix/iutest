@@ -88,6 +88,7 @@ modification, are permitted provided that the following conditions are met: \n
    but keep test starts, suite progress, failures, and the summary. Off by default; --iutest_brief takes precedence.
    The --gtest_quiet_printer alias is an iutest extension and is not supported by Google Test.</td></tr>
    <tr><td>--iutest_repeat                   </td><td>&lt;count&gt;</td><td>Set the number of repetitions of the test. use a negative count to repeat forever.</td></tr>
+   <tr><td>--iutest_stack_trace_depth        </td><td>&lt;depth&gt;</td><td>Store the stack trace depth (default: 100) without displaying stack traces in native iutest. The --gtest_stack_trace_depth alias and IUTEST_STACK_TRACE_DEPTH / GTEST_STACK_TRACE_DEPTH environment variables are supported.</td></tr>
    <tr><td>--iutest_recreate_environments_when_repeating</td><td>[0|1]</td><td>Set up and tear down global environments on every repetition (default: 1).</td></tr>
    <tr><td>--iutest_stream_result_to         </td><td>&lt;host:port&gt;</td><td>Set stream test results server.</td></tr>
    <tr><td>--iutest_file_location            </td><td>&lt;auto|vs|gcc&gt;</td><td>Format file location messages.</td></tr>

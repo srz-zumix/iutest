@@ -141,6 +141,7 @@ TEST_TARGETS= \
 		$(OUTDIR)/flag_restore_tests \
 		$(OUTDIR)/install_failure_signal_handler_tests \
 		$(OUTDIR)/show_internal_stack_frames_tests \
+		$(OUTDIR)/stack_trace_depth_tests \
 		$(OUTDIR)/flagfile_gtest_tests \
 		$(OUTDIR)/floatingpoint_tests \
 		$(OUTDIR)/floatingpoint_bits_tests \
