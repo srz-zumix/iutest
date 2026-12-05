@@ -25,7 +25,7 @@ IUTEST(StackTraceDepth, FlagAPI)
     const int depth = ::iutest::IUTEST_FLAG(stack_trace_depth);
     IUTEST_EXPECT_EQ(0, depth);
 #endif
-    IUTEST_EXPECT_EQ(0, IUTEST_FLAG_GET(stack_trace_depth));
+    IUTEST_EXPECT_EQ(0, static_cast<int>(IUTEST_FLAG_GET(stack_trace_depth)));
     IUTEST_FLAG_SET(stack_trace_depth, original);
 }
 
@@ -46,7 +46,7 @@ IUTEST(StackTraceDepth, CommandLine)
     args[1] = iutest_option;
     IUTEST_INIT(&argc, args);
     IUTEST_EXPECT_EQ(1, argc);
-    IUTEST_EXPECT_EQ(0, IUTEST_FLAG_GET(stack_trace_depth));
+    IUTEST_EXPECT_EQ(0, static_cast<int>(IUTEST_FLAG_GET(stack_trace_depth)));
 }
 
 IUTEST(StackTraceDepth, RejectsInvalidOptions)
