@@ -1,12 +1,6 @@
 name: GitHub Actions
 on:
   pull_request:
-    paths-ignore:
-      - '.github/copilot-instructions.md'
-      - '*.ini'
-      - '*.md'
-      - '*.yml'
-      - '*.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
@@ -16,9 +10,26 @@ permissions:
   contents: read
 
 jobs:
+  path-filter:
+    uses: ./.github/workflows/path-filter.yml
+    permissions:
+      pull-requests: read
+    with:
+      predicate-quantifier: every
+      filters: |
+        tests:
+          - '**'
+          - '!.github/copilot-instructions.md'
+          - '!*.ini'
+          - '!*.md'
+          - '!*.yml'
+          - '!*.yaml'
+
   #===================================================================
   llvm-basic-test:
-    runs-on: windows-latest
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
+    runs-on: windows-2022
     permissions:
       contents: read
       checks: write
@@ -50,6 +61,8 @@ jobs:
         if: success() || failure()
 
   mingw-basic-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: windows-latest
     permissions:
       contents: read
@@ -78,6 +91,8 @@ jobs:
         if: success() || failure()
 
   cmake-basic-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -96,6 +111,8 @@ jobs:
           ctest -C Debug -V
 
   xcodebuild-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: macos-latest
     permissions:
       contents: read
@@ -139,6 +156,8 @@ jobs:
         if: success() || failure()
 
   macos-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: macos-latest
     permissions:
       contents: read
@@ -228,6 +247,8 @@ jobs:
   #       if: always()
 
   icpc-basic-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -270,6 +291,8 @@ jobs:
         if: always()
 
   arm-none-eabi:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     permissions:
       contents: read
       checks: write
@@ -311,6 +334,8 @@ jobs:
         if: always()
 
   arm-linux-gnueabi:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -347,6 +372,8 @@ jobs:
 
   #===================================================================
   earthly:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - uses: earthly/actions-setup@43211c7a0eae5344d6d79fb4aaf209c8f8866203 # v1.0.13
@@ -374,6 +401,8 @@ jobs:
 
   #===================================================================
   dagger:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -394,6 +423,8 @@ jobs:
 
   #===================================================================
   infer:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -417,6 +448,8 @@ jobs:
 
   #===================================================================
   clang-tidy:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -448,6 +481,8 @@ jobs:
 
   #===================================================================
   lint-editorconfig:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -465,7 +500,8 @@ jobs:
       credentials:
         username: ${{ secrets.DOCKERHUB_USERNAME }}
         password: ${{ secrets.DOCKERHUB_TOKEN }}
-    needs: lint-editorconfig
+    needs: [path-filter, lint-editorconfig]
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     steps:
       - uses: actions/checkout@v7
         with:
@@ -483,3 +519,25 @@ jobs:
       - name: Include What You Use
         run: |
           iwyu_tool.py -j2 -p ./cmake-build -- -Xiwyu --no_fwd_decls -Xiwyu --mapping_file=/opt/iwyu/gcc.symbols.imp
+
+  main-status-check:
+    needs:
+      - path-filter
+      - llvm-basic-test
+      - mingw-basic-test
+      - cmake-basic-test
+      - xcodebuild-test
+      - macos-test
+      - icpc-basic-test
+      - arm-none-eabi
+      - arm-linux-gnueabi
+      - earthly
+      - dagger
+      - infer
+      - clang-tidy
+      - lint-editorconfig
+      - iwyu
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

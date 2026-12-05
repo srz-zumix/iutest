@@ -1,11 +1,6 @@
 name: Benchmark
 on:
   pull_request:
-    paths-ignore:
-      - '.github/copilot-instructions.md'
-      - '*.ini'
-      - '*.md'
-      - 'docs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
@@ -21,8 +16,24 @@ env:
   NO_TESTDATA: 1
 
 jobs:
+  path-filter:
+    uses: ./.github/workflows/path-filter.yml
+    permissions:
+      pull-requests: read
+    with:
+      predicate-quantifier: every
+      filters: |
+        tests:
+          - '**'
+          - '!.github/copilot-instructions.md'
+          - '!*.ini'
+          - '!*.md'
+          - '!docs/**'
+
   # Codefresh BuildAllUnitTests / BuildOtherUnitTests / RunTests migration
   all-tests:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     name: all_tests (${{ matrix.image }})
     runs-on: ubuntu-latest
     strategy:
@@ -55,7 +66,8 @@ jobs:
   # Codefresh Benchmark stage migration
   benchmark:
     runs-on: ubuntu-latest
-    needs: all-tests
+    needs: [path-filter, all-tests]
+    if: needs.path-filter.outputs.run-tests == 'true'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -66,3 +78,13 @@ jobs:
           make -C test/benchmark
       - name: benchmark
         run: make -C test bench
+
+  benchmark-status-check:
+    needs:
+      - path-filter
+      - all-tests
+      - benchmark
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

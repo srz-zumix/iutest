@@ -33,6 +33,11 @@ IUTEST_IPP_INLINE TestEventListener* TestEventRepeater::Release(TestEventListene
     return listener;
 }
 
+IUTEST_IPP_INLINE void TestEventRepeater::Replace(TestEventListener* old_listener, TestEventListener* new_listener)
+{
+    ::std::replace(m_listeners.begin(), m_listeners.end(), old_listener, new_listener);
+}
+
 IUTEST_IPP_INLINE void TestEventRepeater::OnTestProgramStart(const UnitTest& test)
 {
     for( ListenerContainer::iterator it=m_listeners.begin(), end=m_listeners.end(); it != end; ++it )
@@ -138,6 +143,13 @@ IUTEST_IPP_INLINE void TestEventRepeater::OnTestProgramEnd(const UnitTest& test)
     for( ListenerContainer::reverse_iterator it=m_listeners.rbegin(), end=m_listeners.rend(); it != end; ++it )
     {
         (*it)->OnTestProgramEnd(test);
+    }
+}
+IUTEST_IPP_INLINE void TestEventRepeater::OnListup(int total_test_num, const ::std::vector<TestSuite*>& tests)
+{
+    for( ListenerContainer::iterator it=m_listeners.begin(), end=m_listeners.end(); it != end; ++it )
+    {
+        (*it)->OnListup(total_test_num, tests);
     }
 }
 

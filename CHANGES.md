@@ -11,13 +11,23 @@
   * GoogleTest 互換の符号付き64ビット型 `::iutest::TimeInMillis` を追加（native gtest switch では `::testing::TimeInMillis` としても利用可能）
 
 * Improved
+  * 対応する C++20 プリプロセッサーでは、単一引数の `IUTEST_PP_IS_EMPTY(x)` を `__VA_OPT__` で実装し、トークン連結なしで括弧や展開後にコンマを含む入力を判定します。非対応環境では従来実装を維持します。
+    `IUTEST_INSTANTIATE_TEST_SUITE_P` は名前生成関数の省略を `GetParamNameGen()` で処理しており、引数連結や先頭括弧判定にも空トークンに応じたカンマ挿入は不要なため、これらは変更しません。
   * IUTEST_*_ALMOST_EQ が ::std::complex に対応
   * 例外発生時にも SCOPED_TRACE のメッセージを出力するように変更
   * 空のテストスイート名・テスト名に static_assert を追加
   * GoogleTest の GTEST_REMOVE_LEGACY_TEST_CASEAPI_ に対応
+  * `samples/gtest` を [Google Test v1.18.0](https://github.com/google/googletest/tree/v1.18.0/googletest/samples) に更新
+    * iutest スイッチ、sample1〜8 の共通 `main.cc`、sample9・10 の独自 `main()` を維持。
+    * 旧コンパイラ向けの構文・型、および型付きテスト・値パラメータ化テストの機能条件分岐を維持。未対応の上流テスト API はありません。
+    * 上流の素数表で容量が 0 のときに配列外へ書き込まないよう修正。
+    * `cmake -S projects/cmake -B build -Dbuild_gtest_samples=ON -Dbuild_tests=OFF` で構成し、`cmake --build build` の後で `ctest --test-dir build -L gtest_samples --output-on-failure` を実行できます。
+      sample9 は失敗を表示して終了コード 0、sample10 は `--check_for_leaks` 指定時のみリークを報告して終了コード 1 になることを確認します。
+      sample10 の `OnTestEnd()` 内の失敗は、GoogleTest ではテスト単位、iutest ではスイート単位で集計されます。
   * Intel Compiler に対応
 
 * Changes
+  * C++17 以降では、非推奨の `<codecvt>` をデフォルトで使用しない。利用可能な環境では `IUTEST_HAS_CXX_HDR_CODECVT=1` を定義すると従来どおり使用できる。
   * TestCase の別名 TestSuite に対応（iutest はどちらもサポートし続けます）
   * IUTEST_ASSERT_EXIT を IUTEST_TERMINATE_ON_FAILURE に変更
   * `TimeInMillisec` と既存の時刻 getter の戻り型は互換性維持のため変更しない。

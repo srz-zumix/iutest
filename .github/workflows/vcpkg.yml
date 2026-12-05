@@ -1,14 +1,6 @@
 name: vcpkg
 on:
   pull_request:
-    paths:
-      - 'CMakeLists.txt'
-      - 'cmake/**'
-      - 'include/**'
-      - 'projects/cmake/**'
-      - 'projects/vcpkg/**'
-      - 'src/**'
-      - '.github/workflows/vcpkg.yml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
@@ -18,7 +10,24 @@ permissions:
   contents: read
 
 jobs:
+  path-filter:
+    uses: ./.github/workflows/path-filter.yml
+    permissions:
+      pull-requests: read
+    with:
+      filters: |
+        tests:
+          - 'CMakeLists.txt'
+          - 'cmake/**'
+          - 'include/**'
+          - 'projects/cmake/**'
+          - 'projects/vcpkg/**'
+          - 'src/**'
+          - '.github/workflows/vcpkg.yml'
+
   port-test:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     name: ${{ matrix.triplet }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -62,3 +71,12 @@ jobs:
         shell: bash
         run: |
           find "${VCPKG_ROOT}/buildtrees/iutest" -name "*.log" -print -exec cat {} \; || true
+
+  vcpkg-status-check:
+    needs:
+      - path-filter
+      - port-test
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

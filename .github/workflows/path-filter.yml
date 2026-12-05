@@ -1,0 +1,33 @@
+name: Dynamic Path Filter
+
+on:
+  workflow_call:
+    inputs:
+      filters:
+        description: Named path filters in YAML format
+        required: true
+        type: string
+      predicate-quantifier:
+        description: Match some or every pattern within each filter
+        default: some
+        type: string
+    outputs:
+      run-tests:
+        description: Whether any filter matches, or the workflow was manually triggered
+        value: ${{ jobs.filter.outputs.run-tests }}
+
+permissions:
+  pull-requests: read
+
+jobs:
+  filter:
+    runs-on: ubuntu-slim
+    outputs:
+      run-tests: ${{ github.event_name != 'pull_request' || (steps.filter.outputs.changes != '' && steps.filter.outputs.changes != '[]') }}
+    steps:
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: ${{ inputs.filters }}
+          predicate-quantifier: ${{ inputs.predicate-quantifier }}

@@ -1,11 +1,6 @@
 name: Android Build
 on:
   pull_request:
-    paths-ignore:
-      - '.github/copilot-instructions.md'
-      - '*.ini'
-      - '*.md'
-      - 'docs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
@@ -15,8 +10,24 @@ permissions:
   contents: read
 
 jobs:
+  path-filter:
+    uses: ./.github/workflows/path-filter.yml
+    permissions:
+      pull-requests: read
+    with:
+      predicate-quantifier: every
+      filters: |
+        tests:
+          - '**'
+          - '!.github/copilot-instructions.md'
+          - '!*.ini'
+          - '!*.md'
+          - '!docs/**'
+
   # Bitrise Android workflow migration
   android-build:
+    needs: path-filter
+    if: needs.path-filter.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -39,3 +50,12 @@ jobs:
             -DANDROID_STL=c++_static
       - name: build
         run: cmake --build ./android-build
+
+  android-status-check:
+    needs:
+      - path-filter
+      - android-build
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

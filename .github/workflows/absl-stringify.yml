@@ -58,3 +58,11 @@ jobs:
           make -C test clean
           make -C test run_absl_stringify_tests USE_GTEST=1 STDFLAG=-std=c++17 \
             DEFS="-DIUTEST_HAS_ABSL_STRINGIFY=1 -DGTEST_HAS_ABSL=1 -I$RUNNER_TEMP/deps/include" LDFLAGS="$libs"
+
+  absl-stringify-status-check:
+    needs:
+      - absl-stringify
+    if: failure() || cancelled()
+    runs-on: ubuntu-slim
+    steps:
+      - run: exit 1

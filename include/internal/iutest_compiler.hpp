@@ -1081,7 +1081,8 @@
 
 //! has long double
 #if !defined(IUTEST_HAS_LONG_DOUBLE)
-#  if defined(__SIZEOF_LONG_DOUBLE__)
+// IBM double-double stores two binary64 values, not one IEEE floating-point bit field.
+#  if defined(__SIZEOF_LONG_DOUBLE__) && !defined(__LONG_DOUBLE_IBM128__)
 #    if IUTEST_LONG_DOUBLE_AS_IS_DOUBLE || IUTEST_HAS_INT128
 #      define IUTEST_HAS_LONG_DOUBLE  1
 #    endif
@@ -1129,6 +1130,29 @@
 #  if defined(_MSC_VER) && (_MSC_VER < 1500)
 #    define IUTEST_NO_VARIADIC_MACROS       1
 #  endif
+#endif
+
+// __VA_OPT__ has no standard feature-test macro. Enable it on known preprocessors.
+#if !defined(IUTEST_HAS_VA_OPT)
+#  if IUTEST_CPLUSPLUS >= IUTEST_CPLUSPLUS_CXX20 && !defined(IUTEST_NO_VARIADIC_MACROS) \
+      && (!defined(_MSVC_TRADITIONAL) || !_MSVC_TRADITIONAL)
+#    if defined(__clang__)
+#      if __clang_major__ >= 12
+#        define IUTEST_HAS_VA_OPT 1
+#      endif
+#    elif defined(_MSC_VER)
+#      if _MSC_VER >= 1929 && defined(_MSVC_TRADITIONAL)
+#        define IUTEST_HAS_VA_OPT 1
+#      endif
+#    elif defined(__GNUC__) && !defined(__INTEL_COMPILER) && !defined(__NVCOMPILER)
+#      if __GNUC__ >= 10
+#        define IUTEST_HAS_VA_OPT 1
+#      endif
+#    endif
+#  endif
+#endif
+#if !defined(IUTEST_HAS_VA_OPT)
+#  define IUTEST_HAS_VA_OPT 0
 #endif
 
 //! has __COUNTER__
