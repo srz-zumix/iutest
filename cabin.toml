@@ -1,0 +1,10 @@
+[package]
+name = "srz-zumix/iutest"
+version = "1.17.99-rev.14"
+include = ["include", "LICENSE"]
+
+[target.iutest]
+type = "header-only"
+include-dirs = ["include"]
+interface-c-standard = "none"
+interface-cxx-standard = "c++03"

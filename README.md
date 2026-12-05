@@ -59,6 +59,60 @@ When linking `iutest::iutest` or `iutest::iutest_main`, build the libraries with
 the same C++ standard and settings as the consuming application. For header-only
 use, link `iutest::headers` instead.
 
+Using iutest with Cabin
+--------------------------------------------------
+
+With [Cabin 0.18.0](https://github.com/cabinpkg/cabin/releases/tag/0.18.0),
+add the following to your project's `cabin.toml` for an iutest checkout next
+to your project. The path is relative to the consumer manifest.
+
+```toml
+[dependencies]
+"srz-zumix/iutest" = { path = "../iutest" }
+
+[target.my-tests]
+type = "executable"
+sources = ["src/main.cpp"]
+deps = ["srz-zumix/iutest"]
+```
+
+Set `cxx-standard` in your package or target (for example, `c++17`), use
+`#include "iutest.hpp"` in `src/main.cpp`, and run `cabin build`. The
+dependency exposes `include/` without building or linking an iutest library.
+Its C++ interface minimum is C++03, which Cabin treats as an alias for C++98;
+your target can still select a newer standard. To try the standalone smoke
+project from an iutest checkout:
+
+```sh
+cd test/cabin
+cabin build --offline
+cabin run --offline
+```
+
+### Cabin distribution
+
+From the iutest repository root, `cabin package` writes a ZIP and its metadata
+to `dist/`. The ZIP contains only `cabin.toml`, `LICENSE` (BSD-3-Clause), and
+the complete `include/` tree, including the `.ipp` implementation headers.
+It excludes tests, samples, and CI configuration.
+
+To distribute through a local file registry, run
+`cabin publish --registry-dir /path/to/registry` from the iutest repository
+root. In the consumer manifest, replace the path dependency with a version
+requirement matching the published package, for example:
+
+```toml
+[dependencies]
+"srz-zumix/iutest" = "=1.17.99-rev.14"
+```
+
+Then run `cabin build --offline --index-path /path/to/registry` from the
+consumer project. Use the version in the iutest manifest for the checkout you
+publish; `1.17.99-rev.14` represents the `1.17.99.14` development snapshot in
+Cabin's SemVer format. Cabin's
+[hosted registry was in private alpha for 0.18.0](https://github.com/cabinpkg/cabin/blob/0.18.0/docs/remote-registry.md).
+iutest is not published there; neither workflow requires a hosted registry.
+
 Platforms
 --------------------------------------------------
 
