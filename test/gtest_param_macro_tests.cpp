@@ -65,12 +65,31 @@ IUTEST(GTestParamMacro, GeneratorFeatures)
 #endif
 
 #if IUTEST_HAS_PARAM_TEST
-class GTestParamMacroTest : public ::iutest::TestWithParam<int> {};
+class GTestParamMacroTest : public ::testing::TestWithParam<int> {};
 
-IUTEST_P(GTestParamMacroTest, ParameterizedTest)
+TEST_P(GTestParamMacroTest, ParameterizedTest)
 {
-    IUTEST_EXPECT_EQ(42, GetParam());
+    const char* expected = GetParam() == 42 ? "ParameterizedTest/0" : "ParameterizedTest/custom";
+    EXPECT_STREQ(expected, ::testing::UnitTest::GetInstance()->current_test_info()->name());
 }
 
-IUTEST_INSTANTIATE_TEST_SUITE_P(LegacyMacro, GTestParamMacroTest, ::iutest::Values(42));
+// Older Google Test versions only have the TEST_CASE spelling.
+#ifdef INSTANTIATE_TEST_SUITE_P
+INSTANTIATE_TEST_SUITE_P(LegacyMacro, GTestParamMacroTest, ::testing::Values(42));
+#else
+INSTANTIATE_TEST_CASE_P(LegacyMacro, GTestParamMacroTest, ::testing::Values(42));
+#endif
+
+#if IUTEST_HAS_PARAM_TEST_PARAM_NAME_GENERATOR
+static ::std::string GTestParamMacroName(const ::testing::TestParamInfo<int>&)
+{
+    return "custom";
+}
+
+#ifdef INSTANTIATE_TEST_SUITE_P
+INSTANTIATE_TEST_SUITE_P(CustomName, GTestParamMacroTest, ::testing::Values(43), GTestParamMacroName);
+#else
+INSTANTIATE_TEST_CASE_P(CustomName, GTestParamMacroTest, ::testing::Values(43), GTestParamMacroName);
+#endif
+#endif
 #endif

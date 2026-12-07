@@ -20,6 +20,15 @@
 
 #if IUTEST_HAS_PARAM_TEST
 
+class DefaultParamNameTest : public ::iutest::TestWithParam<int> {};
+
+IUTEST_P(DefaultParamNameTest, Test)
+{
+    IUTEST_ASSERT_STREQ("Test/0", ::iutest::UnitTest::GetInstance()->current_test_info()->name());
+}
+
+IUTEST_INSTANTIATE_TEST_SUITE_P(DefaultName, DefaultParamNameTest, ::iutest::Values(42));
+
 #if !defined(IUTEST_USE_GTEST)
 
 class iuRenameParamTest : public ::iutest::TestWithParam<bool>
@@ -87,6 +96,15 @@ IUTEST_INSTANTIATE_TEST_SUITE_P(CustomParamNameFunction, RenameParamTest
 IUTEST_INSTANTIATE_TEST_SUITE_P(CustomParamNameReferenceFunction, RenameParamTest
                                 , ::iutest::Values("abcdefghijklmnopqrstuvwxyz", "1234567890")
                                 , CustomParamNameReferenceFunction );
+
+#if !defined(IUTEST_USE_GTEST)
+template<typename T, typename U>
+struct CustomParamNameTemplateFunctor : CustomParamNameFunctor {};
+
+IUTEST_INSTANTIATE_TEST_SUITE_P(CustomParamNameTemplateFunctor, RenameParamTest
+                                , ::iutest::Values("template_name")
+                                , CustomParamNameTemplateFunctor<int, int>() );
+#endif
 
 #if IUTEST_HAS_LAMBDA
 IUTEST_INSTANTIATE_TEST_SUITE_P(CustomParamNameLambda, RenameParamTest

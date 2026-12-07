@@ -284,6 +284,7 @@ TARGETS_IUTEST_ONLY = \
 COMPILEERROR_TARGETS=\
 		$(OUTDIR)/check_strict_tests \
 		$(OUTDIR)/empty_testname_failure_tests \
+		$(OUTDIR)/param_test_name_empty_failure_tests \
 		$(OUTDIR)/static_assertion_failure_tests \
 		$(OUTDIR)/safe_matcher_cast_failure_tests \
 

@@ -487,8 +487,9 @@ IUTEST_COMPILE_ERROR_TEST_OPTION+= --verbose
 endif
 IUTEST_COMPILE_ERROR_TEST_OPTION+= --allow-unknown-compiler
 
-CXX_ERROR_TEST_FLAGS:=-ferror-limit=100
+CXX_ERROR_TEST_FLAGS:=$(if $(filter clang++ zapcc++,$(CXX_NAME)),-ferror-limit=100)
 
+.PHONY: $(filter %/param_test_name_empty_failure_tests,$(ERR_TARGETS))
 $(ERR_TARGETS) : $(OUTDIR)/% : %.cpp $(IUTEST_HEADERS) $(MAKEFILE)
 	$(CXX) $(IUTEST_INCLUDE) $(CXXFLAGS) -Wno-error $(CXX_ERROR_TEST_FLAGS) -o $@ $< $(LDFLAGS) 2>&1 | python $(PY_COMPILEERROR_TEST_TOOL) $(IUTEST_COMPILE_ERROR_TEST_OPTION)
 

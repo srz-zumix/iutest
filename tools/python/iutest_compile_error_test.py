@@ -15,6 +15,7 @@ import copy
 
 from argparse import ArgumentParser
 from argparse import FileType
+from argparse import REMAINDER
 from subprocess import Popen, PIPE, STDOUT
 
 
@@ -215,6 +216,11 @@ def parse_command_line():
         '--command',
         help='execute command.',
         default=None
+    )
+    parser.add_argument(
+        '--command-args',
+        nargs=REMAINDER,
+        help='execute command with the remaining arguments.'
     )
     if sys.version_info[0] >= 3:
         parser.add_argument(
@@ -535,13 +541,12 @@ def iutest(l):
 def parse_output(options):
     global format_gcc
     l = None
-    if options.command:
-        args = re.split(r'\s+', options.command)
-        for i in range(len(args)):
-            args[i] = os.path.expandvars(args[i])
+    command_failed = False
+    if options.command or options.command_args:
+        args = options.command_args or [os.path.expandvars(arg) for arg in re.split(r'\s+', options.command)]
         p = Popen(args, stdout=PIPE, stderr=STDOUT)
-        p.wait()
-        out, err = p.communicate()
+        out = p.communicate()[0]
+        command_failed = p.returncode != 0
         f = out.decode('utf-8').splitlines()
     else:
         if not options.infile:
@@ -566,6 +571,11 @@ def parse_output(options):
                 return True
             else:
                 raise
+
+    if options.command_args and command_failed and not any(msg and msg.has_error() for msg in l):
+        print('\n'.join(f))
+        print('Command failed without a recognized compiler error.')
+        return False
 
     if options.debug:
         dump_list(l)
