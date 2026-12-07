@@ -46,11 +46,12 @@
  * @param   prefix_         = インスタンス名
  * @param   testfixture_    = テストフィクスチャ
  * @param   generator_      = Range, Bool, Values, ValuesIn, Combine, Pairwise ...
- * @param   ...             = Param name generator function (option)
+ * @param   ...             = Param name generator function (omit the argument for the default)
 */
 #if IUTEST_HAS_PARAM_TEST_PARAM_NAME_GENERATOR
-#  define IUTEST_INSTANTIATE_TEST_SUITE_P(prefix_, testfixture_, generator_, ...)   \
-    IIUT_INSTANTIATE_TEST_SUITE_P_(prefix_, testfixture_, generator_, __VA_ARGS__)
+#  define IUTEST_INSTANTIATE_TEST_SUITE_P(...)                                       \
+    IUTEST_PP_EXPAND(IIUT_INSTANTIATE_TEST_SUITE_P_FORWARD_(                           \
+        (__VA_ARGS__, ::iutest::detail::DefaultParamNameGeneratorTag())))
 #else
 #  define IUTEST_INSTANTIATE_TEST_SUITE_P(prefix_, testfixture_, generator_)        \
     IIUT_INSTANTIATE_TEST_SUITE_P_(prefix_, testfixture_, generator_)
@@ -137,6 +138,9 @@
  * @brief   パラメータテスト登録
 */
 #if IUTEST_HAS_PARAM_TEST_PARAM_NAME_GENERATOR
+// Forward the whole argument list so an empty fourth argument leaves a comma before the tag.
+// Unpack it as a tuple for traditional MSVC's preprocessor.
+#  define IIUT_INSTANTIATE_TEST_SUITE_P_FORWARD_(args_) IIUT_INSTANTIATE_TEST_SUITE_P_ args_
 #  define IIUT_INSTANTIATE_TEST_SUITE_P_(prefix_, testsuite_, generator_, ...)        \
     IIUT_INSTANTIATE_TEST_SUITE_P_I(prefix_, testsuite_, generator_, GetParamNameGen(__VA_ARGS__))
 #else
