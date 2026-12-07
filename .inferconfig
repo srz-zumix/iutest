@@ -1,6 +1,13 @@
 {
   "report-block-list-spec": [
     {
+      "bug_type": "NULLPTR_DEREFERENCE",
+      "class_name": "iutest::TestEnv",
+      "procedure_name": "ParseStackTraceDepthOption",
+      "file": "include/impl/iutest_env.ipp",
+      "comment": "strtol always sets end to the input or its first unconverted character."
+    },
+    {
       "bug_type": "DEAD_STORE",
       "class_name": "iutest::stl::optional<int>",
       "procedure_name": "reset",
