@@ -388,8 +388,8 @@ def parse_clang(options, f):
 
 def parse_vc(options, f):
     re_fatal = re.compile(r'(\S+)\s*:\s*fatal\s*error\s*.*')
-    re_file = re.compile(r'(\s*)(\S+)\((\d+)\)\s*:\s*(.*)')
-    re_message = re.compile(r'.*\(\d+\)\s*: (\S*)\s*(\S*: .*)')
+    re_file = re.compile(r'(\s*)(.+?)\((\d+)(?:,\d+)?\)\s*:\s*(.*)')
+    re_message = re.compile(r'(\S+)(?:\s+[A-Z]+\d+)?:\s*(.*)')
     msg_list = []
     msg = None
     prev = None
@@ -408,7 +408,7 @@ def parse_vc(options, f):
             msg.file = m.group(2)
             msg.line = int(m.group(3))
             msg.type = ""
-            n = re_message.match(line)
+            n = re_message.match(m.group(4))
             if n:
                 msg.set_type(n.group(1))
                 msg.message += n.group(2)
@@ -416,8 +416,8 @@ def parse_vc(options, f):
                 msg.set_type('')
                 msg.message += m.group(4)
 
-            child_note = m.group(1) or (msg.is_note() and not msg.is_iutest())
-            if (m.group(1) or child_note) and prev:
+            child_note = not msg.is_type_root() and not msg.is_iutest() and (m.group(1) or msg.is_note())
+            if child_note and prev:
                 prev.child = msg
                 msg.parent = prev
         else:

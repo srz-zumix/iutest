@@ -677,7 +677,7 @@ if (build_tests)
   elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT MSVC)
     set(compile_error_compiler clang)
   endif()
-  if (compile_error_compiler)
+  if (compile_error_compiler AND NOT build_for_iwyu)
     if (CMAKE_VERSION VERSION_LESS 3.12)
       find_package(PythonInterp 2.7 QUIET)
       set(compile_error_python "${PYTHON_EXECUTABLE}")
@@ -687,14 +687,17 @@ if (build_tests)
     endif()
     if (compile_error_python)
       set(negative_test param_test_name_empty_failure_tests)
-      add_library(${negative_test} OBJECT EXCLUDE_FROM_ALL ${IUTEST_ROOT_DIR}/test/${negative_test}.cpp)
+      set(negative_test_source "${CMAKE_CURRENT_BINARY_DIR}/${negative_test}_input.cpp")
+      file(GENERATE OUTPUT "${negative_test_source}"
+        CONTENT "#include \"${IUTEST_ROOT_DIR}/test/${negative_test}.cpp\"\n")
+      add_library(${negative_test} OBJECT EXCLUDE_FROM_ALL "${negative_test_source}")
       set_target_properties(${negative_test} PROPERTIES COMPILE_FLAGS "${cxx_default}")
       if (NOT MSVC)
         target_compile_options(${negative_test} PRIVATE -Wno-error)
       endif()
-      # Recompile even if a previous run unexpectedly produced an object.
+      # Force recompilation without relying on generator-specific object paths.
       add_test(NAME ${negative_test}_prepare
-        COMMAND "${CMAKE_COMMAND}" -E remove -f $<TARGET_OBJECTS:${negative_test}>)
+        COMMAND "${CMAKE_COMMAND}" -E touch "${negative_test_source}")
       set_tests_properties(${negative_test}_prepare PROPERTIES FIXTURES_SETUP ${negative_test})
       add_test(NAME ${negative_test} COMMAND "${compile_error_python}"
         "${IUTEST_ROOT_DIR}/tools/python/iutest_compile_error_test.py" -c ${compile_error_compiler} --verbose
