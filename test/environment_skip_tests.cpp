@@ -81,6 +81,11 @@ int main(int argc, char* argv[])
 #if IUTEST_HAS_REPORT_SKIPPED
         IUTEST_TERMINATE_ON_FAILURE(xml.find("skipped=\"2\"") != ::std::string::npos);
         IUTEST_TERMINATE_ON_FAILURE(xml.find("<skipped ") != ::std::string::npos);
+        if( format == 0 )
+        {
+            IUTEST_TERMINATE_ON_FAILURE(xml.find("status=\"run\" result=\"skipped\"") != ::std::string::npos);
+            IUTEST_TERMINATE_ON_FAILURE(xml.find("status=\"notrun\"") == ::std::string::npos);
+        }
 #endif
         if( format == 0 )
         {

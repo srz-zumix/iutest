@@ -159,7 +159,12 @@ IUTEST_IPP_INLINE void DefaultXmlGeneratorListener::OnReportTest(IFile* file, co
         , test.reportable_disabled_test_count()
         );
 #if IUTEST_HAS_REPORT_SKIPPED
-    file->Printf("skipped=\"%d\" ", test.reportable_skip_test_count());
+    int skipped = 0;
+    for( int i=0, count=test.total_test_suite_count(); i < count; ++i )
+    {
+        skipped += CountSkippedTests(*test.GetTestSuite(i));
+    }
+    file->Printf("skipped=\"%d\" ", skipped);
 #endif
     file->Printf("errors=\"0\" time=\"%s\" timestamp=\"%s\" "
         , detail::FormatTimeInMillisecAsSecond(test.elapsed_time()).c_str()
@@ -232,7 +237,7 @@ IUTEST_IPP_INLINE void DefaultXmlGeneratorListener::OnReportTestSuite(IFile* fil
         , test_suite.reportable_disabled_test_count()
         );
 #if IUTEST_HAS_REPORT_SKIPPED
-    file->Printf("skipped=\"%d\" ", test_suite.reportable_skip_test_count() );
+    file->Printf("skipped=\"%d\" ", CountSkippedTests(test_suite));
 #endif
     file->Printf("errors=\"0\" time=\"%s\" timestamp=\"%s\""
         , detail::FormatTimeInMillisecAsSecond(test_suite.elapsed_time()).c_str()
@@ -280,38 +285,44 @@ IUTEST_IPP_INLINE void DefaultXmlGeneratorListener::OnReportTestInfo(IFile* file
         }
     }
 
-    if( test_info.is_ran() )
-    {
-        file->Printf("status=\"run\" ");
-    }
-    else
-    {
-        file->Printf("status=\"notrun\" ");
-    }
+    const TestResult& result = *test_info.result();
+#if IUTEST_HAS_REPORT_SKIPPED
+    const bool skipped = test_info.should_run() && result.Skipped();
+    // The runner can record a skip without starting the testcase.
+    const bool ran = test_info.is_ran() || skipped;
+#else
+    const bool ran = test_info.is_ran();
+#endif
+    file->Printf("status=\"%s\" ", ran ? "run" : "notrun");
+#if IUTEST_HAS_REPORT_SKIPPED
+    file->Printf("result=\"%s\" ", skipped ? "skipped" : (ran ? "completed" : "suppressed"));
+#endif
     file->Printf("time=\"%s\" "
         , detail::FormatTimeInMillisecAsSecond(test_info.elapsed_time()).c_str()
         );
     OutputXmlAttribute(file, "classname"
         , EscapeXmlAttribute(test_info.testsuite_name_with_default_package_name()).c_str());
 
-    // propertys
-    OnReportTestProperty(file, *test_info.result(), TestInfo::ValidateTestPropertyName);
-
-    const bool notrun = test_info.should_run() && !test_info.is_ran() && !test_info.is_skipped();
-    if( test_info.HasFailure() || notrun )
+    const TestProperty* result_property = OnReportTestProperty(file, result);
+    bool has_children = false;
+    for( int i=0, count=result.total_part_count(); i < count; ++i )
     {
-        file->Printf(">\n");
-        for( int i=0, count=test_info.result()->total_part_count(); i < count; ++i )
+        const TestPartResult& part = result.GetTestPartResult(i);
+#if IUTEST_HAS_REPORT_SKIPPED
+        if( part.skipped() || part.assume_failed() )
         {
-            const TestPartResult& part = test_info.result()->GetTestPartResult(i);
-            if( part.passed() )
-            {
-                continue;
-            }
-
+            if( !has_children ) file->Printf(">\n");
+            has_children = true;
+            OnReportTestSkipped(file, part);
+            continue;
+        }
+#endif
+        if( part.failed() )
+        {
+            if( !has_children ) file->Printf(">\n");
+            has_children = true;
             file->Printf("      <failure ");
-            OutputXmlAttribute(file, "message"
-                , EscapeXmlAttribute(part.summary()).c_str());
+            OutputXmlAttribute(file, "message", EscapeXmlAttribute(part.summary()).c_str());
             file->Printf("type=\"\">");
             ::std::string message = detail::FormatCompilerIndependentFileLocation(part.file_name(), part.line_number());
             message += "\n";
@@ -319,76 +330,64 @@ IUTEST_IPP_INLINE void DefaultXmlGeneratorListener::OnReportTestInfo(IFile* file
             OutputXmlCDataSection(file, message.c_str());
             file->Printf("\n      </failure>\n");
         }
-        if( notrun )
-        {
-            file->Printf("      <failure message=\"Not Run\" type=\"\">");
-            OutputXmlCDataSection(file, "Not Run");
-            file->Printf("\n      </failure>\n");
-        }
-        file->Printf("    </testcase>\n");
     }
-    else
+    if( test_info.should_run() && !ran && !test_info.is_skipped() )
     {
+        if( !has_children ) file->Printf(">\n");
+        has_children = true;
+        file->Printf("      <failure message=\"Not Run\" type=\"\">");
+        OutputXmlCDataSection(file, "Not Run");
+        file->Printf("\n      </failure>\n");
+    }
+    if( result_property != NULL )
+    {
+        if( !has_children ) file->Printf(">\n");
+        has_children = true;
+        file->Printf("      <properties>\n        <property name=\"result\" value=\"%s\" />\n      </properties>\n"
+            , EscapeXmlAttribute(result_property->value()).c_str());
+    }
+    file->Printf(has_children ? "    </testcase>\n" : " />\n");
+}
+
 #if IUTEST_HAS_REPORT_SKIPPED
-        const bool skipped = test_info.is_skipped() || !test_info.should_run();
-        if( skipped )
+IUTEST_IPP_INLINE int DefaultXmlGeneratorListener::CountSkippedTests(const TestSuite& test_suite)
+{
+    int skipped = 0;
+    for( int i=0, count=test_suite.total_test_count(); i < count; ++i )
+    {
+        const TestInfo& info = *test_suite.GetTestInfo(i);
+        if( info.is_reportable() && info.should_run() && info.result()->Skipped() )
         {
-            file->Printf(">\n");
-            OnReportTestSkipped(file, test_info);
-            file->Printf("    </testcase>\n");
-        }
-        else
-#endif
-        {
-            file->Printf(" />\n");
+            ++skipped;
         }
     }
+    return skipped;
 }
 
-IUTEST_IPP_INLINE void DefaultXmlGeneratorListener::OnReportTestSkipped(IFile* file, const TestInfo& test_info)
+IUTEST_IPP_INLINE void DefaultXmlGeneratorListener::OnReportTestSkipped(IFile* file, const TestPartResult& part)
 {
-    file->Printf("      <skipped type=\"iutest.skip\" ");
-    const TestResult* tr = test_info.result();
-    const int count = tr->total_part_count();
-    for( int i=0; i < count; ++i )
-    {
-        const TestPartResult& part = tr->GetTestPartResult(i);
-        if( part.skipped() )
-        {
-            ::std::string message = detail::FormatCompilerIndependentFileLocation(part.file_name(), part.line_number());
-#if 0
-            OutputXmlAttribute(file, "message"
-                , EscapeXmlAttribute(part.summary()).c_str());
-            file->Printf(">\n");
-            message += "\n";
-            message += detail::MultiByteStringToUTF8(part.summary());
-            OutputXmlCDataSection(file, message.c_str());
-            file->Printf("\n      </skipped>\n");
-#else
-            message += ": ";
-            message += detail::MultiByteStringToUTF8(part.summary());
-            OutputXmlAttribute(file, "message"
-                , EscapeXmlAttribute(message.c_str()).c_str());
-            file->Printf(" />\n");
-#endif
-            return;
-        }
-    }
-    if( test_info.is_disabled_test() )
-    {
-        OutputXmlAttribute(file, "message", "disabled test.");
-    }
-
-    file->Printf("/>\n");
+    const ::std::string location = detail::FormatCompilerIndependentFileLocation(part.file_name(), part.line_number()) + "\n";
+    file->Printf("      <skipped message=\"%s\">%s</skipped>\n"
+        , EscapeXmlAttribute(location + part.summary()).c_str()
+        , EscapeXmlText((location + part.message()).c_str()).c_str());
 }
+#endif
 
-IUTEST_IPP_INLINE void DefaultXmlGeneratorListener::OnReportTestProperty(IFile* file, const TestResult& test_result
-                                                                        , bool (*pfnValidate)(const ::std::string&))
+IUTEST_IPP_INLINE const TestProperty* DefaultXmlGeneratorListener::OnReportTestProperty(IFile* file, const TestResult& test_result)
 {
+    const TestProperty* result_property = NULL;
     for( int i=0, count=test_result.test_property_count(); i < count; ++i )
     {
         const TestProperty& prop = test_result.GetTestProperty(i);
-        if( (*pfnValidate)(prop.key()) )
+#if IUTEST_HAS_REPORT_SKIPPED
+        // Preserve a user property named "result" without duplicating the testcase attribute.
+        if( strcmp(prop.key(), "result") == 0 )
+        {
+            result_property = &prop;
+            continue;
+        }
+#endif
+        if( TestInfo::ValidateTestPropertyName(prop.key()) )
         {
             file->Printf(" %s=\"%s\""
                 , EscapeXmlAttribute(prop.key()).c_str()
@@ -396,6 +395,7 @@ IUTEST_IPP_INLINE void DefaultXmlGeneratorListener::OnReportTestProperty(IFile* 
                 );
         }
     }
+    return result_property;
 }
 
 IUTEST_IPP_INLINE void DefaultXmlGeneratorListener::OnReportTestPropertyElements(IFile* file

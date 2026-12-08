@@ -57,6 +57,67 @@ IUTEST(Fail, TestEscape)
     IUTEST_ASSERT_EQ(2, 3) << "<>&";
 }
 
+#if OUTPUT_XML_TEST
+IUTEST(XmlResults, Pass) { RecordProperty("result", "user-value"); }
+IUTEST(XmlResults, Skip) { IUTEST_SKIP() << "reason <&\"'\nsecond line ]]>"; }
+IUTEST(XmlResults, Fail) { IUTEST_ADD_FAILURE() << "failure"; }
+IUTEST(XmlResults, FailThenSkip)
+{
+    IUTEST_ADD_FAILURE() << "failure before skip";
+    IUTEST_SKIP() << "skip after failure";
+}
+IUTEST(XmlResults, DISABLED_Run) { IUTEST_SKIP() << "disabled but selected"; }
+IUTEST(XmlResults, FilteredOut) { IUTEST_FAIL(); }
+
+static ::std::string GetXmlTestCase(const ::std::string& name)
+{
+    const ::std::string& xml = FileIO::s_io;
+    const size_t start = xml.find("<testcase name=\"" + name + "\"");
+    if( start == ::std::string::npos ) return "";
+    const size_t next = xml.find("<testcase ", start + 1);
+    return xml.substr(start, next == ::std::string::npos ? next : next - start);
+}
+
+static void CheckXmlResults(bool run_disabled)
+{
+    ::iutest::IUTEST_FLAG(filter) = "XmlResults.*-XmlResults.FilteredOut";
+    ::iutest::IUTEST_FLAG(also_run_disabled_tests) = run_disabled;
+    IUTEST_TERMINATE_ON_FAILURE(IUTEST_RUN_ALL_TESTS() != 0);
+    const ::std::string& xml = FileIO::s_io;
+    const size_t suite = xml.find("<testsuite name=\"XmlResults\" tests=\"5\" failures=\"2\" disabled=\"1\" ");
+    IUTEST_TERMINATE_ON_FAILURE(suite != ::std::string::npos);
+    IUTEST_TERMINATE_ON_FAILURE(GetXmlTestCase("FilteredOut").empty());
+    IUTEST_TERMINATE_ON_FAILURE(GetXmlTestCase("Fail").find("<failure ") != ::std::string::npos);
+    IUTEST_TERMINATE_ON_FAILURE(GetXmlTestCase("Skip").find("<failure ") == ::std::string::npos);
+#if IUTEST_HAS_REPORT_SKIPPED
+    IUTEST_TERMINATE_ON_FAILURE(xml.find(run_disabled ? "skipped=\"2\"" : "skipped=\"1\"", suite)
+        < xml.find('>', suite));
+    IUTEST_TERMINATE_ON_FAILURE(GetXmlTestCase("Pass").find("status=\"run\" result=\"completed\"") != ::std::string::npos);
+    IUTEST_TERMINATE_ON_FAILURE(GetXmlTestCase("Fail").find("status=\"run\" result=\"completed\"") != ::std::string::npos);
+    const ::std::string skip = GetXmlTestCase("Skip");
+    IUTEST_TERMINATE_ON_FAILURE(skip.find("status=\"run\" result=\"skipped\"") != ::std::string::npos);
+    IUTEST_TERMINATE_ON_FAILURE(skip.find("&#x0A;Skipped.  reason &lt;&amp;&quot;&apos;&#x0A;second line ]]&gt;\"")
+        != ::std::string::npos);
+    IUTEST_TERMINATE_ON_FAILURE(skip.find("\nSkipped.  reason &lt;&amp;\"'\nsecond line ]]&gt;</skipped>")
+        != ::std::string::npos);
+    IUTEST_TERMINATE_ON_FAILURE(GetXmlTestCase("Pass").find("<property name=\"result\" value=\"user-value\" />")
+        != ::std::string::npos);
+    const ::std::string mixed = GetXmlTestCase("FailThenSkip");
+    IUTEST_TERMINATE_ON_FAILURE(mixed.find("status=\"run\" result=\"completed\"") != ::std::string::npos);
+    IUTEST_TERMINATE_ON_FAILURE(mixed.find("<skipped ") != ::std::string::npos);
+    IUTEST_TERMINATE_ON_FAILURE(mixed.find("<failure ") < mixed.find("<skipped "));
+    const ::std::string disabled = GetXmlTestCase("DISABLED_Run");
+    IUTEST_TERMINATE_ON_FAILURE(disabled.find(run_disabled ? "status=\"run\" result=\"skipped\""
+        : "status=\"notrun\" result=\"suppressed\"") != ::std::string::npos);
+    IUTEST_TERMINATE_ON_FAILURE((disabled.find("<skipped ") != ::std::string::npos) == run_disabled);
+#else
+    IUTEST_TERMINATE_ON_FAILURE(xml.find("skipped=\"") == ::std::string::npos);
+    IUTEST_TERMINATE_ON_FAILURE(xml.find("<skipped") == ::std::string::npos);
+    IUTEST_TERMINATE_ON_FAILURE(GetXmlTestCase("Pass").find("result=\"user-value\"") != ::std::string::npos);
+#endif
+}
+#endif
+
 enum { kFooBarLine = __LINE__ + 1 };
 IUTEST(Foo, Bar)
 {
@@ -111,7 +172,7 @@ int main(int argc, char* argv[])
 
     {
         ::iutest::IUTEST_FLAG(output) = "";
-        ::iutest::IUTEST_FLAG(filter) = "-*Fail*";
+        ::iutest::IUTEST_FLAG(filter) = "-*Fail*:XmlResults.*";
         const int ret = IUTEST_RUN_ALL_TESTS();
         if( ret != 0 ) return 1;
         IUTEST_ASSERT_STRLNEQ(0, FileIO::s_io) << FileIO::s_io << ::iutest::AssertionReturn<int>(1);
@@ -119,9 +180,13 @@ int main(int argc, char* argv[])
     }
 
     ::iutest::IUTEST_FLAG(output) = "xml:test.xml";
+    CheckXmlResults(false);
+    CheckXmlResults(true);
+    ::iutest::IUTEST_FLAG(also_run_disabled_tests) = false;
+    FileIO::s_io.clear();
 
     {
-        ::iutest::IUTEST_FLAG(filter) = "-*Fail*";
+        ::iutest::IUTEST_FLAG(filter) = "-*Fail*:XmlResults.*";
         const int ret = IUTEST_RUN_ALL_TESTS();
 
         if( ret != 0 ) return 1;
