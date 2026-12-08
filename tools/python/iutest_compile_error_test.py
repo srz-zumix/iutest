@@ -9,6 +9,7 @@
 #
 
 import os
+import ntpath
 import sys
 import re
 import copy
@@ -405,7 +406,7 @@ def parse_vc(options, f):
                 msg_list.append(msg)
                 prev = msg
             msg = ErrorMessage()
-            msg.file = m.group(2)
+            msg.file = ntpath.normcase(m.group(2))
             msg.line = int(m.group(3))
             msg.type = ""
             n = re_message.match(m.group(4))
