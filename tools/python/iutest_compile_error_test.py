@@ -9,12 +9,14 @@
 #
 
 import os
+import ntpath
 import sys
 import re
 import copy
 
 from argparse import ArgumentParser
 from argparse import FileType
+from argparse import REMAINDER
 from subprocess import Popen, PIPE, STDOUT
 
 
@@ -216,6 +218,11 @@ def parse_command_line():
         help='execute command.',
         default=None
     )
+    parser.add_argument(
+        '--command-args',
+        nargs=REMAINDER,
+        help='execute command with the remaining arguments.'
+    )
     if sys.version_info[0] >= 3:
         parser.add_argument(
             '-i',
@@ -382,8 +389,8 @@ def parse_clang(options, f):
 
 def parse_vc(options, f):
     re_fatal = re.compile(r'(\S+)\s*:\s*fatal\s*error\s*.*')
-    re_file = re.compile(r'(\s*)(\S+)\((\d+)\)\s*:\s*(.*)')
-    re_message = re.compile(r'.*\(\d+\)\s*: (\S*)\s*(\S*: .*)')
+    re_file = re.compile(r'(\s*)(.+?)\((\d+)(?:,\d+)?\)\s*:\s*(.*)')
+    re_message = re.compile(r'(\S+)(?:\s+[A-Z]+\d+)?:\s*(.*)')
     msg_list = []
     msg = None
     prev = None
@@ -399,10 +406,10 @@ def parse_vc(options, f):
                 msg_list.append(msg)
                 prev = msg
             msg = ErrorMessage()
-            msg.file = m.group(2)
+            msg.file = ntpath.normcase(m.group(2))
             msg.line = int(m.group(3))
             msg.type = ""
-            n = re_message.match(line)
+            n = re_message.match(m.group(4))
             if n:
                 msg.set_type(n.group(1))
                 msg.message += n.group(2)
@@ -410,8 +417,8 @@ def parse_vc(options, f):
                 msg.set_type('')
                 msg.message += m.group(4)
 
-            child_note = m.group(1) or (msg.is_note() and not msg.is_iutest())
-            if (m.group(1) or child_note) and prev:
+            child_note = not msg.is_type_root() and not msg.is_iutest() and (m.group(1) or msg.is_note())
+            if child_note and prev:
                 prev.child = msg
                 msg.parent = prev
         else:
@@ -535,13 +542,12 @@ def iutest(l):
 def parse_output(options):
     global format_gcc
     l = None
-    if options.command:
-        args = re.split(r'\s+', options.command)
-        for i in range(len(args)):
-            args[i] = os.path.expandvars(args[i])
+    command_failed = False
+    if options.command or options.command_args:
+        args = options.command_args or [os.path.expandvars(arg) for arg in re.split(r'\s+', options.command)]
         p = Popen(args, stdout=PIPE, stderr=STDOUT)
-        p.wait()
-        out, err = p.communicate()
+        out = p.communicate()[0]
+        command_failed = p.returncode != 0
         f = out.decode('utf-8').splitlines()
     else:
         if not options.infile:
@@ -566,6 +572,11 @@ def parse_output(options):
                 return True
             else:
                 raise
+
+    if options.command_args and command_failed and not any(msg and msg.has_error() for msg in l):
+        print('\n'.join(f))
+        print('Command failed without a recognized compiler error.')
+        return False
 
     if options.debug:
         dump_list(l)

@@ -160,6 +160,8 @@ protected:
     int m_line;
 };
 
+struct DefaultParamNameGeneratorTag {};
+
 /**
  * @brief   パラメータ単体テストインスタンス
  * @tparam  T   = テストクラス
@@ -286,12 +288,12 @@ public:
     };
 
     template<typename ParamNameFunctor>
-    static ParamNameGenerator<ParamNameFunctor> GetParamNameGen(ParamNameFunctor func)
+    static ParamNameGenerator<ParamNameFunctor> GetParamNameGen(ParamNameFunctor func, DefaultParamNameGeneratorTag)
     {
         return ParamNameGenerator<ParamNameFunctor>(func);
     }
 
-    static pfnParamNameGeneratorFunc GetParamNameGen()
+    static pfnParamNameGeneratorFunc GetParamNameGen(DefaultParamNameGeneratorTag = DefaultParamNameGeneratorTag())
     {
         return DefaultParamNameFunc;
     }

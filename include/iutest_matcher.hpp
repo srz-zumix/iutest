@@ -4680,8 +4680,7 @@ class Matcher : public detail::IMatcher, public detail::TypedMatcherMarker
     template<typename U>
     struct CastImplementation : public Interface
     {
-        explicit CastImplementation(const Matcher<U>& matcher) : m_matcher(matcher) {}
-        bool MatchAndExplain(MatchArgument value, ::std::ostream* os) const IUTEST_CXX_OVERRIDE
+        explicit CastImplementation(const Matcher<U>& matcher) : m_matcher(matcher)
         {
             typedef typename iutest_type_traits::remove_reference<T>::type Input;
             typedef typename iutest_type_traits::remove_reference<U>::type Output;
@@ -4694,6 +4693,9 @@ class Matcher : public detail::IMatcher, public detail::TypedMatcherMarker
                 || iutest_type_traits::is_same<From, To>::value
                 || !iutest_type_traits::is_base_of<From, To>::value),
                 "MatcherCast cannot downcast from base to derived");
+        }
+        bool MatchAndExplain(MatchArgument value, ::std::ostream* os) const IUTEST_CXX_OVERRIDE
+        {
             return m_matcher.MatchAndExplain(static_cast<U>(value), os);
         }
         void DescribeTo(::std::ostream* os) const IUTEST_CXX_OVERRIDE { m_matcher.DescribeTo(os); }

@@ -12,7 +12,7 @@
 
 * Improved
   * 対応する C++20 プリプロセッサーでは、単一引数の `IUTEST_PP_IS_EMPTY(x)` を `__VA_OPT__` で実装し、トークン連結なしで括弧や展開後にコンマを含む入力を判定します。非対応環境では従来実装を維持します。
-    `IUTEST_INSTANTIATE_TEST_SUITE_P` は名前生成関数の省略を `GetParamNameGen()` で処理しており、引数連結や先頭括弧判定にも空トークンに応じたカンマ挿入は不要なため、これらは変更しません。
+    引数連結や先頭括弧判定は変更しません。
   * IUTEST_*_ALMOST_EQ が ::std::complex に対応
   * 例外発生時にも SCOPED_TRACE のメッセージを出力するように変更
   * 空のテストスイート名・テスト名に static_assert を追加
@@ -27,6 +27,8 @@
   * Intel Compiler に対応
 
 * Changes
+  * Google Test 1.10 と同様に、native iutest と native gtest switch のパラメータ化テストのインスタンス化マクロ（旧 `TEST_CASE` 名を含む）は、明示的に空の名前生成引数（空に展開されるマクロを含む）をコンパイルエラーにします。
+    既定名を使う場合は、末尾のカンマごと第4引数を省略してください：`IUTEST_INSTANTIATE_TEST_SUITE_P(Prefix, Fixture, ::iutest::Values(1));`
   * C++17 以降では、非推奨の `<codecvt>` をデフォルトで使用しない。利用可能な環境では `IUTEST_HAS_CXX_HDR_CODECVT=1` を定義すると従来どおり使用できる。
   * TestCase の別名 TestSuite に対応（iutest はどちらもサポートし続けます）
   * IUTEST_ASSERT_EXIT を IUTEST_TERMINATE_ON_FAILURE に変更
