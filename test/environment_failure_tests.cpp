@@ -132,11 +132,10 @@ int main(int argc, char* argv[])
     CheckFailure();
     IUTEST_TERMINATE_ON_FAILURE(teardown_runs == 1);
 #if !defined(IUTEST_USE_GTEST)
-    IUTEST_TERMINATE_ON_FAILURE(::std::string(logger.c_str()).find("[  SKIPPED ] EnvironmentFailure.First")
-        != ::std::string::npos);
-    IUTEST_TERMINATE_ON_FAILURE(::std::string(logger.c_str()).find("[  SKIPPED ] EnvironmentFailureOther.Second")
-        != ::std::string::npos);
-    IUTEST_TERMINATE_ON_FAILURE(::std::string(logger.c_str()).find("[  SKIPPED ] 2 tests.") != ::std::string::npos);
+    const char* skip_summary = strstr(logger.c_str(), "[  SKIPPED ] 2 tests, listed below:\n");
+    IUTEST_TERMINATE_ON_FAILURE(skip_summary != NULL);
+    IUTEST_TERMINATE_ON_FAILURE(strstr(skip_summary, "[  SKIPPED ] EnvironmentFailure.First\n") != NULL);
+    IUTEST_TERMINATE_ON_FAILURE(strstr(skip_summary, "[  SKIPPED ] EnvironmentFailureOther.Second\n") != NULL);
     IUTEST_TERMINATE_ON_FAILURE(::std::string(logger.c_str()).find("Global test environment or ad hoc test failure")
         != ::std::string::npos);
     IUTEST_TERMINATE_ON_FAILURE(::std::string(logger.c_str()).find("0 FAILED TESTS") == ::std::string::npos);

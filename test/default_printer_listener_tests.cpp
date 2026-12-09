@@ -98,6 +98,7 @@ int main(int argc, char* argv[])
     ::iutest::detail::iuConsole::SetLogger(&logger);
 
     ::iutest::IUTEST_FLAG(color) = "no";
+    ::iutest::IUTEST_FLAG(shuffle) = false;
     ::iutest::IUTEST_FLAG(filter) = "Test.*:DISABLED_Test.*";
 
     {
