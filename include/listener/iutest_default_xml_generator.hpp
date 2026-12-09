@@ -71,11 +71,13 @@ private:
 private:
     static void OnReportTestSuite(IFile* file, const TestSuite& test_suite);
     static void OnReportTestInfo(IFile* file, const TestInfo& test_info);
-    static void OnReportTestProperty(IFile* file, const TestResult& test_result
-        , bool (*pfnValidate)(const ::std::string&));
+    static const TestProperty* OnReportTestProperty(IFile* file, const TestResult& test_result);
     static void OnReportTestPropertyElements(IFile* file, const TestResult& test_result
         , bool (*pfnValidate)(const ::std::string&), const char* indent);
-    static void OnReportTestSkipped(IFile* file, const TestInfo& test_info);
+#if IUTEST_HAS_REPORT_SKIPPED
+    static int CountSkippedTests(const TestSuite& test_suite);
+    static void OnReportTestSkipped(IFile* file, const TestPartResult& part);
+#endif
 
 private:
     virtual bool FileOpen(const char* path);
