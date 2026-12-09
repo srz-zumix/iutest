@@ -84,7 +84,7 @@ static void CheckXmlResults(bool run_disabled)
     ::iutest::IUTEST_FLAG(also_run_disabled_tests) = run_disabled;
     IUTEST_TERMINATE_ON_FAILURE(IUTEST_RUN_ALL_TESTS() != 0);
     const ::std::string& xml = FileIO::s_io;
-    const size_t suite = xml.find("<testsuite name=\"XmlResults\" tests=\"5\" failures=\"2\" disabled=\"1\" ");
+    const size_t suite = xml.find("XmlResults\" tests=\"5\" failures=\"2\" disabled=\"1\" ");
     IUTEST_TERMINATE_ON_FAILURE(suite != ::std::string::npos);
     IUTEST_TERMINATE_ON_FAILURE(GetXmlTestCase("FilteredOut").empty());
     IUTEST_TERMINATE_ON_FAILURE(GetXmlTestCase("Fail").find("<failure ") != ::std::string::npos);

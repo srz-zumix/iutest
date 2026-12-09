@@ -346,7 +346,14 @@ IUTEST_IPP_INLINE void DefaultXmlGeneratorListener::OnReportTestInfo(IFile* file
         file->Printf("      <properties>\n        <property name=\"result\" value=\"%s\" />\n      </properties>\n"
             , EscapeXmlAttribute(result_property->value()).c_str());
     }
-    file->Printf(has_children ? "    </testcase>\n" : " />\n");
+    if( has_children )
+    {
+        file->Printf("    </testcase>\n");
+    }
+    else
+    {
+        file->Printf(" />\n");
+    }
 }
 
 #if IUTEST_HAS_REPORT_SKIPPED
