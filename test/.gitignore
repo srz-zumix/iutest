@@ -18,6 +18,7 @@
 !testdata/**/*
 !stdlib_feature_tests/**
 !/platformio/platformio.ini
+!/cabin/cabin.toml
 
 # excludes
 /platformio/.pio/
