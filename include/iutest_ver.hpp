@@ -209,6 +209,27 @@ modification, are permitted provided that the following conditions are met: \n
  */
 
 /**
+ * @page    gtestboolflags Google Test boolean flag compatibility
+ *
+ * With `gtest/iutest_switch.hpp` in native iutest mode, the `fail_fast` and
+ * `brief` flags are already available. Read and write them with
+ * `::testing::GTEST_FLAG(fail_fast)` and `::testing::GTEST_FLAG(brief)`,
+ * or use `GTEST_FLAG_GET(name)` and `GTEST_FLAG_SET(name, value)`.
+ * No additional flag declaration is needed.
+ *
+ * Direct use of `GTEST_DECLARE_bool_(fail_fast)` or `GTEST_DECLARE_bool_(brief)`
+ * is outside the native switch's compatibility scope. Google Test 1.11 uses
+ * `GTEST_DECLARE_bool_` from its internal `gtest-port.h` to declare `extern bool`
+ * variables. Native iutest uses proxy objects backed by a shared bitmask, not
+ * those variables. An empty macro would not provide the type or linkage of the
+ * Google Test declarations. Remove redundant declarations in code that only
+ * reads or writes these flags and use the access macros above.
+ *
+ * With `IUTEST_USE_GTEST`, the switch leaves `GTEST_DECLARE_bool_` to Google
+ * Test. Flag and macro availability depend on the Google Test version in use.
+ */
+
+/**
  * @page    changelog   変更履歴
  * @par     Changes
  <ul>
