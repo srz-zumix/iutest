@@ -91,6 +91,7 @@ int main(int argc, char* argv[])
     if( ret == 0 ) return 1;
 #if !defined(IUTEST_USE_GTEST)
     IUTEST_TERMINATE_ON_FAILURE( ::iutest::UnitTest::GetInstance()->test_to_run_count() == 5 );
+    IUTEST_TERMINATE_ON_FAILURE( ::iutest::UnitTest::GetInstance()->skipped_test_count() == 2 );
     IUTEST_TERMINATE_ON_FAILURE( ::iutest::UnitTest::GetInstance()->test_run_skipped_count() == 3 );
     IUTEST_TERMINATE_ON_FAILURE( ::iutest::UnitTest::GetInstance()->reportable_test_run_skipped_count() == 3 );
     IUTEST_TERMINATE_ON_FAILURE( ::iutest::UnitTest::GetInstance()->skip_test_count() == 4 );
