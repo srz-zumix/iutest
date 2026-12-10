@@ -53,6 +53,9 @@ public:
     virtual void OnListup(int total_test_num
                           , const ::std::vector<TestSuite*>& tests) IUTEST_CXX_OVERRIDE;
 
+protected:
+    void PrintIterationSummary(const UnitTest& test, bool list_skipped_tests) const;
+
 private:
     void PrintTestResult(const TestInfo& test_info) const;
 };
@@ -86,6 +89,7 @@ public:
     }
     virtual void OnTestSuiteEnd(const TestSuite& /*test_suite*/) IUTEST_CXX_OVERRIDE {}
     virtual void OnEnvironmentsTearDownStart(const UnitTest& /*test*/) IUTEST_CXX_OVERRIDE {}
+    virtual void OnTestIterationEnd(const UnitTest& test, int iteration) IUTEST_CXX_OVERRIDE;
 };
 
 }   // end of namespace iutest

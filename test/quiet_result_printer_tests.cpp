@@ -52,6 +52,7 @@ static bool CheckOutput(TestLogger& logger, bool show_ok, bool show_progress)
         && strstr(output, "quiet printer failure marker") != NULL
         && strstr(output, "[  FAILED  ] Test.NG") != NULL
         && strstr(output, "[  SKIPPED ] Test.Skip") != NULL
+        && strstr(output, "[  SKIPPED ] 1 test, listed below:\n[  SKIPPED ] Test.Skip\n") != NULL
         && strstr(output, "[  PASSED  ] 1 test") != NULL;
 }
 

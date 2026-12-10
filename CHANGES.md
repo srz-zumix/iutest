@@ -27,6 +27,8 @@
   * Intel Compiler に対応
 
 * Changes
+  * 通常のコンソール出力では、Google Test 1.10 / 1.11 と同様に SKIP 件数に続けて対象テスト名を表示する。quiet printer も同じサマリーを使い、verbose の DISABLED 詳細表示は変更しない。
+    出力を解析する場合は、通常出力の SKIP 件数行が `, listed below:` で終わる点に注意。SKIP の一覧が不要な場合は `--iutest_brief` で件数のみ表示できるため、専用の互換切り替えは追加しない。
   * Google Test 1.10 と同様に、native iutest と native gtest switch のパラメータ化テストのインスタンス化マクロ（旧 `TEST_CASE` 名を含む）は、明示的に空の名前生成引数（空に展開されるマクロを含む）をコンパイルエラーにします。
     既定名を使う場合は、末尾のカンマごと第4引数を省略してください：`IUTEST_INSTANTIATE_TEST_SUITE_P(Prefix, Fixture, ::iutest::Values(1));`
   * C++17 以降では、非推奨の `<codecvt>` をデフォルトで使用しない。利用可能な環境では `IUTEST_HAS_CXX_HDR_CODECVT=1` を定義すると従来どおり使用できる。

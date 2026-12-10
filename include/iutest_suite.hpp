@@ -244,10 +244,11 @@ private:
     static bool IsSkipTest(const TestInfo* p) { return !p->is_ran() || p->is_skipped(); }
     static bool IsReportableSkipTest(const TestInfo* p) { return p->is_reportable() && IsSkipTest(p); }
     static bool IsRunSkippedTest(const TestInfo* p) { return p->should_run() && p->is_skipped(); }
-    static bool IsReportableRunSkippedTest(const TestInfo* p) { return p->is_reportable() && IsRunSkippedTest(p); }
+    static bool IsReportableRunSkippedTest(const TestInfo* p) { return p->is_reportable() && IsRunSkippedTest(p) && !p->HasFailure(); }
     static bool IsReportableDisabledTest(const TestInfo* p) { return p->is_reportable() && p->is_disabled_test(); }
 
 private:
+    friend class DefaultResultPrintListener;
     friend class UnitTestImpl;
     friend class UnitTest;
 

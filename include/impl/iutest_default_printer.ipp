@@ -173,7 +173,17 @@ IUTEST_IPP_INLINE void DefaultResultPrintListener::OnTestIterationEnd(const Unit
                                 , int iteration)
 {
     IUTEST_UNUSED_VAR(iteration);
+    PrintIterationSummary(test, true);
+}
 
+IUTEST_IPP_INLINE void BriefUnitTestResultPrinter::OnTestIterationEnd(const UnitTest& test, int iteration)
+{
+    IUTEST_UNUSED_VAR(iteration);
+    PrintIterationSummary(test, false);
+}
+
+IUTEST_IPP_INLINE void DefaultResultPrintListener::PrintIterationSummary(const UnitTest& test, bool list_skipped_tests) const
+{
     detail::iuConsole::color_output(detail::iuConsole::green, "[==========] ");
     {
         const int test_count = test.test_to_run_count();
@@ -211,16 +221,18 @@ IUTEST_IPP_INLINE void DefaultResultPrintListener::OnTestIterationEnd(const Unit
             if( count > 0 )
             {
                 detail::iuConsole::color_output(detail::iuConsole::yellow, "[  SKIPPED ] ");
-                detail::iuConsole::output("%d %s.\n", count, detail::FormatCountableNoun(count, "test", "tests") );
-                if( TestFlag::IsEnableFlag(TestFlag::VERBOSE) )
+                detail::iuConsole::output("%d %s%s\n", count, detail::FormatCountableNoun(count, "test", "tests")
+                    , list_skipped_tests ? ", listed below:" : ".");
+                if( list_skipped_tests )
                 {
                     for( int i=0, case_count=test.total_test_suite_count(); i < case_count; ++i )
                     {
                         const TestSuite* testsuite = test.GetTestSuite(i);
+                        if( !testsuite->should_run() ) continue;
                         for( int j=0, info_count=testsuite->total_test_count(); j < info_count; ++j )
                         {
                             const TestInfo* testinfo = testsuite->GetTestInfo(j);
-                            if( testinfo->is_skipped() )
+                            if( TestSuite::IsReportableRunSkippedTest(testinfo) )
                             {
                                 detail::iuConsole::color_output(detail::iuConsole::yellow, "[  SKIPPED ] ");
                                 detail::iuConsole::output("%s.%s\n", testinfo->test_suite_name(), testinfo->name());
