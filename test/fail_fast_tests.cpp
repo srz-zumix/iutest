@@ -105,7 +105,8 @@ bool SetShards()
 #if !defined(IUTEST_USE_GTEST)
     return ::iutest::detail::SetEnvironmentVariable("GTEST_SHARD_INDEX", "0")
         && ::iutest::detail::SetEnvironmentVariable("GTEST_TOTAL_SHARDS", "2");
-#elif GTEST_VER >= 0x01180000 || GTEST_LATEST
+#else
+#if GTEST_VER >= 0x01180000 || GTEST_LATEST
     GTEST_FLAG_SET(shard_index, 0);
     GTEST_FLAG_SET(total_shards, 2);
     return true;
@@ -113,6 +114,7 @@ bool SetShards()
     return ::_putenv("GTEST_SHARD_INDEX=0") == 0 && ::_putenv("GTEST_TOTAL_SHARDS=2") == 0;
 #else
     return ::setenv("GTEST_SHARD_INDEX", "0", 1) == 0 && ::setenv("GTEST_TOTAL_SHARDS", "2", 1) == 0;
+#endif
 #endif
 }
 
