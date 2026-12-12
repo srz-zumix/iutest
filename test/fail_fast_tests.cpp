@@ -105,6 +105,10 @@ bool SetShards()
 #if !defined(IUTEST_USE_GTEST)
     return ::iutest::detail::SetEnvironmentVariable("GTEST_SHARD_INDEX", "0")
         && ::iutest::detail::SetEnvironmentVariable("GTEST_TOTAL_SHARDS", "2");
+#elif GTEST_VER >= 0x01180000 || GTEST_LATEST
+    GTEST_FLAG_SET(shard_index, 0);
+    GTEST_FLAG_SET(total_shards, 2);
+    return true;
 #elif defined(GTEST_OS_WINDOWS)
     return ::_putenv("GTEST_SHARD_INDEX=0") == 0 && ::_putenv("GTEST_TOTAL_SHARDS=2") == 0;
 #else
@@ -133,6 +137,9 @@ IUTEST_F(FailFastNextSuite, Third) { events += 'n'; }
 
 static void CheckRepeat(bool enabled, bool recreate)
 {
+#if defined(IUTEST_USE_GTEST) && (GTEST_VER >= 0x01150000 || GTEST_LATEST)
+    ::iutest::AddGlobalTestEnvironment(new FailFastEnvironment);
+#endif
     fail_fast = enabled;
     events.clear();
     IUTEST_FLAG_SET(fail_fast, enabled);
@@ -165,7 +172,9 @@ int main(int argc, char* argv[])
     IUTEST_FLAG_SET(also_run_disabled_tests, false);
     IUTEST_FLAG_SET(shuffle, false);
     IUTEST_FLAG_SET(repeat, 2);
+#if !defined(IUTEST_USE_GTEST) || (GTEST_VER < 0x01150000 && !GTEST_LATEST)
     ::iutest::AddGlobalTestEnvironment(new FailFastEnvironment);
+#endif
     ::iutest::UnitTest::GetInstance()->listeners().Append(new FailFastListener);
     CheckRepeat(true, true);
     CheckRepeat(false, true);
