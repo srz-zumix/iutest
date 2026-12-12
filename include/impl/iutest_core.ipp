@@ -294,10 +294,6 @@ IUTEST_IPP_INLINE int UnitTest::RunImpl(int total_shards, int shard_index)
             listeners().OnTestIterationEnd(*this, m_repeat_counter);
 
             ++m_repeat_counter;
-            if( !result && TestFlag::IsEnableFlag(TestFlag::FAIL_FAST) )
-            {
-                break;
-            }
             if( repeat > 0 )
             {
                 --repeat;
@@ -374,21 +370,26 @@ IUTEST_IPP_INLINE bool UnitTest::RunOnce(bool set_up_environment, bool tear_down
     {
         detail::iuStopWatch sw;
         sw.start();
+        bool skip_remaining = false;
         for( iuTestSuites::iterator it=m_testsuites.begin(), end=m_testsuites.end(); it != end; ++it )
         {
             m_current_testsuite = *it;
-            m_current_testsuite->Run();
-            m_current_testsuite = NULL;
-            if( TestFlag::IsEnableFlag(TestFlag::FAIL_FAST) && (*it)->Failed() )
+            if( skip_remaining )
             {
-                break;
+                m_current_testsuite->Skip(true);
             }
+            else
+            {
+                m_current_testsuite->Run();
+                skip_remaining = TestFlag::IsEnableFlag(TestFlag::FAIL_FAST) && m_current_testsuite->Failed();
+            }
+            m_current_testsuite = NULL;
         }
         m_elapsedmsec = sw.stop();
     }
 
     // グローバル環境セット
-    if( tear_down_environment || (TestFlag::IsEnableFlag(TestFlag::FAIL_FAST) && !Passed()) )
+    if( tear_down_environment )
     {
         EnvironmentTearDown();
     }
