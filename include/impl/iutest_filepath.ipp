@@ -26,10 +26,20 @@
 #  include <direct.h>
 #elif defined(IUTEST_OS_CYGWIN)
 #  include <fstream>
-#elif defined(IUTEST_OS_FREEBSD)
+#elif defined(IUTEST_OS_FREEBSD) || defined(IUTEST_OS_DRAGONFLY) || defined(IUTEST_OS_GNU_KFREEBSD)
 #  include <sys/sysctl.h>
 #elif defined(IUTEST_OS_MAC) || defined(IUTEST_OS_IOS)
 #  include <mach-o/dyld.h>
+#elif defined(IUTEST_OS_HAIKU)
+#  include <image.h>
+#elif defined(IUTEST_OS_OS2)
+#  ifndef INCL_DOSPROCESS
+#    define INCL_DOSPROCESS
+#  endif
+#  ifndef INCL_DOSMODULEMGR
+#    define INCL_DOSMODULEMGR
+#  endif
+#  include <os2.h>
 #endif
 
 
@@ -49,7 +59,13 @@ IUTEST_IPP_INLINE bool iuFilePath::IsDirectory() const
 
 IUTEST_IPP_INLINE bool iuFilePath::IsRootDirectory() const
 {
-#ifdef IUTEST_OS_WINDOWS
+#if defined(IUTEST_OS_OS2)
+    if( length() == 1 && IsPathSeparator(m_path[0]) )
+    {
+        return true;
+    }
+#endif
+#if defined(IUTEST_OS_WINDOWS) || defined(IUTEST_OS_OS2)
     if( length() != 3 )
     {
         return false;
@@ -65,24 +81,30 @@ IUTEST_IPP_INLINE bool iuFilePath::IsRootDirectory() const
 
 IUTEST_IPP_INLINE bool iuFilePath::IsAbsolutePath() const
 {
+#if defined(IUTEST_OS_OS2)
+    if( !m_path.empty() && IsPathSeparator(m_path[0]) )
+    {
+        return true;
+    }
+#endif
 #if IUTEST_USE_CXX_FILESYSTEM
     return path().is_absolute();
 #else
-#ifdef IUTEST_OS_WINDOWS
+#if defined(IUTEST_OS_WINDOWS) || defined(IUTEST_OS_OS2)
     if( length() < 3 )
     {
         return false;
     }
     const char* name = m_path.c_str();
 
-    const int drive = toupper(name[0]);
+    const int drive = toupper(static_cast<unsigned char>(name[0]));
     if( !(drive >= 'A' && drive <= 'Z') )
     {
         return false;
     }
     return (name[1] == ':' && IsPathSeparator(name[2]));
 #else
-    return IsPathSeparator(*m_path.begin());
+    return !m_path.empty() && IsPathSeparator(m_path[0]);
 #endif
 #endif
 }
@@ -213,7 +235,7 @@ IUTEST_IPP_INLINE bool iuFilePath::DirectoryExists() const
 #else
 #if IUTEST_HAS_FILE_STAT
 
-#ifdef IUTEST_OS_WINDOWS
+#if defined(IUTEST_OS_WINDOWS) || defined(IUTEST_OS_OS2)
     const iuFilePath& path = IsRootDirectory() ? *this : RemoveTrailingPathSeparator();
 #else
     const iuFilePath& path = *this;
@@ -259,11 +281,33 @@ IUTEST_IPP_INLINE iuFilePath iuFilePath::GetExecFilePath()
     return ::std::getline(file, path, '\0') ? iuFilePath(path) : iuFilePath();
 #elif defined(IUTEST_OS_SOLARIS)
     return iuFilePath(getexecname());
-#elif defined(IUTEST_OS_FREEBSD)
+#elif defined(KERN_PROC_PATHNAME) && \
+    (defined(IUTEST_OS_FREEBSD) || defined(IUTEST_OS_DRAGONFLY) || defined(IUTEST_OS_GNU_KFREEBSD))
     int exe_path_mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, getpid() };
-    char buf[1024];
+    char buf[IUTEST_MAX_PATH];
     size_t length = sizeof(buf);
     if( sysctl(exe_path_mib, 4, buf, &length, NULL, 0) != 0 )
+    {
+        return iuFilePath();
+    }
+    return iuFilePath(buf);
+#elif defined(IUTEST_OS_HAIKU)
+    int32 cookie = 0;
+    image_info info;
+    while( get_next_image_info(0, &cookie, &info) == B_OK )
+    {
+        if( info.type == B_APP_IMAGE )
+        {
+            return iuFilePath(info.name);
+        }
+    }
+    return iuFilePath();
+#elif defined(IUTEST_OS_OS2)
+    PTIB thread;
+    PPIB process;
+    char buf[IUTEST_MAX_PATH];
+    if( DosGetInfoBlocks(&thread, &process) != 0
+        || DosQueryModuleName(process->pib_hmte, sizeof(buf), buf) != 0 )
     {
         return iuFilePath();
     }
@@ -344,7 +388,7 @@ IUTEST_IPP_INLINE void iuFilePath::Normalize()
     char* const dst_top = new char [length()+1];
     char* dst = dst_top;
 
-#ifdef IUTEST_OS_WINDOWS
+#if defined(IUTEST_OS_WINDOWS) || defined(IUTEST_OS_OS2)
     // Keep the leading pair of separators in UNC paths.
     if( length() > 2 && IsPathSeparator(src[0]) && IsPathSeparator(src[1]) && !IsPathSeparator(src[2]) )
     {

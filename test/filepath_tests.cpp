@@ -31,6 +31,9 @@ IUTEST(FilePath, Empty)
 IUTEST(FilePath, GetExecFilePath)
 {
     ::iutest::internal::FilePath path = ::iutest::internal::FilePath::GetExecFilePath();
+#if defined(IUTEST_OS_OS2) || defined(IUTEST_OS_DRAGONFLY) || defined(IUTEST_OS_HAIKU)
+    IUTEST_ASSERT_FALSE(path.IsEmpty());
+#endif
     if(!path.IsEmpty())
     {
         IUTEST_EXPECT_TRUE(path.FileOrDirectoryExists()) << path;
@@ -85,7 +88,7 @@ IUTEST(FilePath, IsRootDirectory)
         IUTEST_EXPECT_FALSE(path.IsRootDirectory());
     }
     {
-#ifdef IUTEST_OS_WINDOWS
+#if defined(IUTEST_OS_WINDOWS) || (defined(IUTEST_OS_OS2) && !defined(IUTEST_USE_GTEST))
         ::iutest::internal::FilePath path("C:\\");
         IUTEST_EXPECT_TRUE(path.IsRootDirectory());
 #else
@@ -105,6 +108,13 @@ IUTEST(FilePath, IsAbsolutePath)
         ::iutest::internal::FilePath path("path");
         IUTEST_EXPECT_FALSE(path.IsAbsolutePath());
     }
+#if defined(IUTEST_OS_OS2) && !defined(IUTEST_USE_GTEST)
+    IUTEST_EXPECT_TRUE(::iutest::internal::FilePath("C:\\path/file").IsAbsolutePath());
+    IUTEST_EXPECT_FALSE(::iutest::internal::FilePath("C:path").IsAbsolutePath());
+    IUTEST_EXPECT_TRUE(::iutest::internal::FilePath("\\").IsRootDirectory());
+    IUTEST_EXPECT_TRUE(::iutest::internal::FilePath("\\path").IsAbsolutePath());
+    IUTEST_EXPECT_EQ("C:/path/file", ::iutest::internal::FilePath("C:\\path/file").string());
+#endif
 }
 
 IUTEST(FilePath, RemoveTrailingPathSeparator)

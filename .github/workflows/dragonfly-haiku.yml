@@ -1,0 +1,56 @@
+name: DragonFly BSD and Haiku Tests
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dragonfly:
+    name: DragonFly BSD 6.4.2 (x86_64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: vmactions/dragonflybsd-vm@84881684c8771163f1dd37820a358aa3cd8bc2f2 # v1.3.5
+        with:
+          release: '6.4.2'
+          arch: x86_64
+          cpu: 4
+          sync: rsync
+          copyback: false
+          prepare: pkg install -y gmake
+          run: |
+            set -eu
+            uname -a
+            gmake -C test showcxxversion CXX=g++
+            gmake -C test -j4 test CXX=g++ STDFLAG=-std=c++14 CI_NODEBUG=1
+
+  haiku:
+    name: Haiku r1beta6 (x86_64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: vmactions/haiku-vm@4d49d1f4d8c265fe5b27c41aa98b7153255d9d4c # v1.1.6
+        with:
+          release: r1beta6
+          arch: x86_64
+          cpu: 4
+          sync: rsync
+          copyback: false
+          prepare: pkgman install -y gcc haiku_devel cmd:make
+          run: |
+            set -eu
+            uname -a
+            make -C test showcxxversion CXX=g++
+            make -C test -j4 test CXX=g++ STDFLAG=-std=c++14 CI_NODEBUG=1

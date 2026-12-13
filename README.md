@@ -71,9 +71,44 @@ Platforms
     binary64 components do not have a single IEEE 754 bit layout.
 * MacOS
 * FreeBSD
+* DragonFly BSD
+* GNU/kFreeBSD
+* Haiku
+* OS/2 (GCC with kLIBC)
 * Cygwin
 * MinGW
 * ESP8266 / ESP32 (see the PlatformIO and Arduino CLI builds below)
+
+### DragonFly BSD, Haiku, GNU/kFreeBSD and OS/2 testing
+
+The [DragonFly BSD and Haiku workflow](.github/workflows/dragonfly-haiku.yml)
+uses QEMU guests: DragonFly BSD 6.4.2 (x86_64, base GCC) and Haiku r1beta6
+(x86_64, packaged GCC). Both jobs log the OS and exact compiler version
+and run `make test` (GNU make) in native C++14 mode with no explicit test
+exclusions. The workflow does not build the optional compile-error targets
+or run Google Test mode in the guests. FreeBSD continues to use its own
+[workflow](.github/workflows/freebsd.yml).
+
+* **GNU/kFreeBSD:** There is no GNU/kFreeBSD VM job. The
+  [Debian port](https://www.debian.org/ports/kfreebsd-gnu/) is no longer a
+  release architecture. An archived Debian installer and matching archived
+  compiler and glibc packages would require maintaining a custom QEMU image;
+  no reproducible guest with those packages has been verified. A FreeBSD
+  guest alone would not test the GNU userland. Build and runtime behavior
+  on a GNU/kFreeBSD guest, including XML output paths, remain unverified.
+* **OS/2:** The port targets the 32-bit OS/2 GCC runtime
+  [kLIBC](https://github.com/bitwiseworks/libc), not the Windows APIs or
+  arbitrary OS/2 C libraries. A QEMU or self-hosted guest would still need
+  licensed IBM OS/2 or [ArcaOS](https://www.arcanoae.com/arcaos/) installation
+  media and an installed compiler. No redistributable, preconfigured guest
+  with that toolchain was verified for hosted CI. OS/2 compilation, drive
+  paths, and runtime behavior remain unverified.
+
+In native switch mode `GTEST_OS_*` aliases the iutest detection. In Google
+Test mode an upstream OS macro takes precedence when supplied; older versions
+that omit it do not disable iutest's own detection. The glibc Linux cases in
+`platform_tests` check the preprocessor distinction between GNU/kFreeBSD,
+FreeBSD and Linux; they do not validate a guest's APIs or runtime.
 
 ### ESP8266 and ESP32 PlatformIO builds
 
