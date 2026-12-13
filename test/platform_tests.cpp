@@ -66,7 +66,9 @@ IUTEST(Platform, Detection)
 #if defined(IUTEST_OS_LINUX) && !defined(IUTEST_OS_LINUX_ANDROID) && defined(__GLIBC__)
 #undef IUTEST_OS_LINUX
 #undef IUTEST_PLATFORM
+#if defined(INCG_IRIS_IUTEST_PLATFORM_HPP_38809F61_271D_4B85_A51E_211004A99F5A_)
 #undef INCG_IRIS_IUTEST_PLATFORM_HPP_38809F61_271D_4B85_A51E_211004A99F5A_
+#endif
 #define __FreeBSD_kernel__ 1
 #include "../include/internal/iutest_platform.hpp"
 #if !defined(IUTEST_OS_GNU_KFREEBSD) || defined(IUTEST_OS_FREEBSD) || defined(IUTEST_OS_LINUX)
@@ -75,7 +77,9 @@ IUTEST(Platform, Detection)
 
 #undef IUTEST_OS_GNU_KFREEBSD
 #undef IUTEST_PLATFORM
+#if defined(INCG_IRIS_IUTEST_PLATFORM_HPP_38809F61_271D_4B85_A51E_211004A99F5A_)
 #undef INCG_IRIS_IUTEST_PLATFORM_HPP_38809F61_271D_4B85_A51E_211004A99F5A_
+#endif
 #undef __GLIBC__
 #include "../include/internal/iutest_platform.hpp"
 #if defined(IUTEST_OS_GNU_KFREEBSD) || defined(IUTEST_OS_FREEBSD) || !defined(IUTEST_OS_LINUX)
@@ -84,7 +88,9 @@ IUTEST(Platform, Detection)
 
 #undef IUTEST_OS_LINUX
 #undef IUTEST_PLATFORM
+#if defined(INCG_IRIS_IUTEST_PLATFORM_HPP_38809F61_271D_4B85_A51E_211004A99F5A_)
 #undef INCG_IRIS_IUTEST_PLATFORM_HPP_38809F61_271D_4B85_A51E_211004A99F5A_
+#endif
 #undef __FreeBSD_kernel__
 #define __FreeBSD__ 1
 #include "../include/internal/iutest_platform.hpp"
