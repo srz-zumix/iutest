@@ -31,7 +31,7 @@ jobs:
             set -eu
             uname -a
             gmake -C test showcxxversion CXX=g++
-            gmake -C test -j4 test CXX=g++ STDFLAG=-std=c++14 CI_NODEBUG=1
+            gmake -C test -j4 -k test CXX=g++ STDFLAG=-std=c++14 CI_NODEBUG=1
 
   haiku:
     name: Haiku r1beta6 (x86_64)
@@ -53,4 +53,4 @@ jobs:
             set -eu
             uname -a
             make -C test showcxxversion CXX=g++
-            make -C test -j4 test CXX=g++ STDFLAG=-std=c++14 CI_NODEBUG=1
+            make -C test -j4 -k test CXX=g++ STDFLAG=-std=c++14 CI_NODEBUG=1

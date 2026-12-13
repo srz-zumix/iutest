@@ -371,7 +371,10 @@ IUTEST_PRAGMA_CRT_SECURE_WARN_DISABLE_BEGIN()
 IUTEST_PRAGMA_CRT_SECURE_WARN_DISABLE_END()
     if( ret.empty() )
     {
-#if defined(IUTEST_WCHAR_T_SIZE)
+#if defined(IUTEST_OS_DRAGONFLY)
+        // DragonFly's iconv-backed conversion can fail to initialize in the C locale.
+        return AnyStringToUTF8(str, num);
+#elif defined(IUTEST_WCHAR_T_SIZE)
 #  if IUTEST_WCHAR_T_SIZE == 2
         return AnyStringToMultiByteString(reinterpret_cast<const wchar_t*>(str), num);
 #  else
@@ -470,6 +473,12 @@ IUTEST_PRAGMA_CRT_SECURE_WARN_DISABLE_BEGIN()
         }
     }
 IUTEST_PRAGMA_CRT_SECURE_WARN_DISABLE_END()
+#if defined(IUTEST_OS_DRAGONFLY)
+    if( ret.empty() )
+    {
+        return AnyStringToUTF8(str, num);
+    }
+#endif
     return ret;
 #elif IUTEST_HAS_CXX_HDR_CODECVT
     IUTEST_UNUSED_VAR(num);

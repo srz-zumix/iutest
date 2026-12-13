@@ -89,6 +89,10 @@ exclusions. The workflow does not build the optional compile-error targets
 or run Google Test mode in the guests. FreeBSD continues to use its own
 [workflow](.github/workflows/freebsd.yml).
 
+DragonFly BSD falls back to UTF-8 when its C-library UTF-16 or UTF-32
+conversion produces no output. On Haiku, a rejected per-category locale
+change is detected even if `setlocale` returns the previous locale.
+
 * **GNU/kFreeBSD:** There is no GNU/kFreeBSD VM job. The
   [Debian port](https://www.debian.org/ports/kfreebsd-gnu/) is no longer a
   release architecture. An archived Debian installer and matching archived
