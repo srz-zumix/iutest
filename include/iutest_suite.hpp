@@ -87,6 +87,8 @@ public:
     int             reportable_disabled_test_count() const;
     /** 成功テスト総数 */
     int             successful_test_count() const;
+    /** 実行対象のうち、失敗せずスキップ結果となったテスト総数 (Google Test 互換) */
+    int             skipped_test_count()    const;
     /** スキップテスト総数 */
     int             skip_test_count()       const;
     /** レポート対象のスキップテスト総数 */
@@ -241,6 +243,7 @@ private:
 private:
     static bool IsSuccessfulTest(const TestInfo* p) { return p->is_ran() && p->Passed(); }
     static bool IsFailedTest(const TestInfo* p) { return p->should_run() && p->HasFailure(); }
+    static bool IsSkippedTest(const TestInfo* p) { return p->should_run() && p->result()->Skipped(); }
     static bool IsSkipTest(const TestInfo* p) { return !p->is_ran() || p->is_skipped(); }
     static bool IsReportableSkipTest(const TestInfo* p) { return p->is_reportable() && IsSkipTest(p); }
     static bool IsRunSkippedTest(const TestInfo* p) { return p->should_run() && p->is_skipped(); }

@@ -135,6 +135,11 @@ IUTEST_IPP_INLINE int UnitTest::successful_test_count() const
     return detail::SumOverList(m_testsuites, &TestSuite::successful_test_count);
 }
 
+IUTEST_IPP_INLINE int UnitTest::skipped_test_count() const
+{
+    return detail::SumOverList(m_testsuites, &TestSuite::skipped_test_count);
+}
+
 IUTEST_IPP_INLINE int UnitTest::skip_test_count() const
 {
     return detail::SumOverList(m_testsuites, &TestSuite::skip_test_count);

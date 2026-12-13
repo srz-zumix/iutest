@@ -229,6 +229,11 @@ IUTEST_IPP_INLINE int TestSuite::successful_test_count() const
     return detail::CountIf(m_testinfos, IsSuccessfulTest);
 }
 
+IUTEST_IPP_INLINE int TestSuite::skipped_test_count() const
+{
+    return detail::CountIf(m_testinfos, IsSkippedTest);
+}
+
 IUTEST_IPP_INLINE int TestSuite::skip_test_count() const
 {
     if( !should_run() )

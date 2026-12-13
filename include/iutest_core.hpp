@@ -81,6 +81,8 @@ public:
     int             reportable_disabled_test_count() const;
     /** 成功テスト総数 */
     int             successful_test_count() const;
+    /** 実行対象のうち、失敗せずスキップ結果となったテスト総数 (Google Test 互換) */
+    int             skipped_test_count()    const;
     /** スキップテスト総数 */
     int             skip_test_count()       const;
     /** レポート対象のスキップテスト総数 */
