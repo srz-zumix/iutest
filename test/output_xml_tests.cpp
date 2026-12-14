@@ -116,6 +116,30 @@ static void CheckXmlResults(bool run_disabled)
     IUTEST_TERMINATE_ON_FAILURE(GetXmlTestCase("Pass").find("result=\"user-value\"") != ::std::string::npos);
 #endif
 }
+
+static void CheckFailFastXml()
+{
+    IUTEST_FLAG_SET(filter, "Fail.Test:Fail.TestEscape:XmlResults.Pass");
+    IUTEST_FLAG_SET(fail_fast, true);
+    IUTEST_TERMINATE_ON_FAILURE(IUTEST_RUN_ALL_TESTS() == 1);
+    IUTEST_FLAG_SET(fail_fast, false);
+
+    IUTEST_TERMINATE_ON_FAILURE(FileIO::s_io.find("Not Run") == ::std::string::npos);
+    const char* skipped_tests[] = { "TestEscape", "Pass" };
+    for( size_t i = 0; i < sizeof(skipped_tests) / sizeof(skipped_tests[0]); ++i )
+    {
+        const ::std::string testcase = GetXmlTestCase(skipped_tests[i]);
+        IUTEST_TERMINATE_ON_FAILURE(testcase.find("status=\"run\"") != ::std::string::npos);
+        IUTEST_TERMINATE_ON_FAILURE(testcase.find("<failure ") == ::std::string::npos);
+#if IUTEST_HAS_REPORT_SKIPPED
+        IUTEST_TERMINATE_ON_FAILURE(testcase.find("result=\"skipped\"") != ::std::string::npos);
+        IUTEST_TERMINATE_ON_FAILURE(testcase.find("<skipped ") != ::std::string::npos);
+#endif
+    }
+#if IUTEST_HAS_REPORT_SKIPPED
+    IUTEST_TERMINATE_ON_FAILURE(FileIO::s_io.find("skipped=\"2\"") < FileIO::s_io.find('>', FileIO::s_io.find("<testsuites ")));
+#endif
+}
 #endif
 
 enum { kFooBarLine = __LINE__ + 1 };
@@ -183,6 +207,7 @@ int main(int argc, char* argv[])
     CheckXmlResults(false);
     CheckXmlResults(true);
     ::iutest::IUTEST_FLAG(also_run_disabled_tests) = false;
+    CheckFailFastXml();
     FileIO::s_io.clear();
 
     {

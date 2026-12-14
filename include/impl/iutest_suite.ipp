@@ -138,6 +138,10 @@ IUTEST_IPP_INLINE bool TestSuite::RunImpl()
                 result = false;
                 if( TestFlag::IsEnableFlag(TestFlag::FAIL_FAST) )
                 {
+                    for( ++it; it != end; ++it )
+                    {
+                        (*it)->Skip(true);
+                    }
                     break;
                 }
             }

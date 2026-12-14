@@ -36,7 +36,7 @@
  *          install_failure_signal_handler (bool)\n
  *          show_internal_stack_frames (bool)\n
  *          stack_trace_depth (int, default: 100; stored for compatibility only)\n
- *          fail_fast (bool)\n
+ *          fail_fast (bool; skip remaining selected tests after a failure in each iteration)\n
  *          throw_on_failure (bool)\n
  *          warning_into_error (bool)\n
  *          catch_exceptions (bool)\n
