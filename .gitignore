@@ -73,6 +73,10 @@ appveyor-tools/
 # package
 package/
 
+# Cabin
+/cabin.lock
+/dist/
+
 # npm
 node_modules/
 package-lock.json

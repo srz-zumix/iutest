@@ -1,0 +1,12 @@
+[package]
+name = "iutest-smoke"
+version = "0.1.0"
+cxx-standard = "c++03"
+
+[dependencies]
+"srz-zumix/iutest" = { path = "../.." }
+
+[target.iutest-smoke]
+type = "executable"
+sources = ["smoke.cpp"]
+deps = ["srz-zumix/iutest"]
