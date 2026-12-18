@@ -417,7 +417,8 @@
 #if !defined(IUTEST_HAS_HDR_UNISTD)
 #  if defined(IUTEST_OS_LINUX) || defined(IUTEST_OS_CYGWIN) \
     || defined(IUTEST_OS_MAC) || defined(IUTEST_OS_IOS) \
-    || defined(IUTEST_OS_FREEBSD) \
+    || defined(IUTEST_OS_FREEBSD) || defined(IUTEST_OS_DRAGONFLY) || defined(IUTEST_OS_GNU_KFREEBSD) \
+    || defined(IUTEST_OS_HAIKU) || defined(IUTEST_OS_OS2) \
     || defined(__arm__)
 #    define IUTEST_HAS_HDR_UNISTD           1
 #  endif

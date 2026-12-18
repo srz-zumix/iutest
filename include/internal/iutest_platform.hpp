@@ -18,6 +18,11 @@
 //======================================================================
 // define
 
+#if defined(__FreeBSD_kernel__) && !defined(__FreeBSD__)
+// glibc defines __GLIBC__ in its headers, not in the compiler.
+#  include <stdlib.h>
+#endif
+
 // os
 #if defined(ESP8266) || defined(ARDUINO_ARCH_ESP8266)
 #  define IUTEST_OS_ESP8266             1
@@ -63,6 +68,9 @@
 #  if !defined(IUTEST_PLATFORM)
 #    define IUTEST_PLATFORM             "Windows"
 #  endif
+#elif defined(__OS2__)
+#  define IUTEST_OS_OS2                 1
+#  define IUTEST_PLATFORM               "OS/2"
 #elif defined(__APPLE__)
 #  include "TargetConditionals.h"
 #  if TARGET_OS_IPHONE
@@ -72,9 +80,18 @@
 #    define IUTEST_OS_MAC               1
 #    define IUTEST_PLATFORM             "Mac OS"
 #  endif
+#elif defined(__DragonFly__)
+#  define IUTEST_OS_DRAGONFLY           1
+#  define IUTEST_PLATFORM               "DragonFly BSD"
 #elif defined(__FreeBSD__)
 #  define IUTEST_OS_FREEBSD             1
 #  define IUTEST_PLATFORM               "FreeBSD"
+#elif defined(__GLIBC__) && defined(__FreeBSD_kernel__)
+#  define IUTEST_OS_GNU_KFREEBSD        1
+#  define IUTEST_PLATFORM               "GNU/kFreeBSD"
+#elif defined(__HAIKU__)
+#  define IUTEST_OS_HAIKU               1
+#  define IUTEST_PLATFORM               "Haiku"
 #elif defined(sun) || defined(__sun)
 #  define IUTEST_OS_SOLARIS             1
 #  define IUTEST_PLATFORM               "Solaris"

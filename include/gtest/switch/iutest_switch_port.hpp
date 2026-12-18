@@ -45,6 +45,10 @@
 #ifdef GTEST_OS_FREEBSD
 #  undef GTEST_OS_FREEBSD
 #endif
+#undef GTEST_OS_OS2
+#undef GTEST_OS_DRAGONFLY
+#undef GTEST_OS_GNU_KFREEBSD
+#undef GTEST_OS_HAIKU
 #ifdef GTEST_OS_SOLARIS
 #  undef GTEST_OS_SOLARIS
 #endif
@@ -98,6 +102,18 @@
 #endif
 #ifdef IUTEST_OS_FREEBSD
 #  define GTEST_OS_FREEBSD              IUTEST_OS_FREEBSD
+#endif
+#ifdef IUTEST_OS_OS2
+#  define GTEST_OS_OS2                  IUTEST_OS_OS2
+#endif
+#ifdef IUTEST_OS_DRAGONFLY
+#  define GTEST_OS_DRAGONFLY            IUTEST_OS_DRAGONFLY
+#endif
+#ifdef IUTEST_OS_GNU_KFREEBSD
+#  define GTEST_OS_GNU_KFREEBSD         IUTEST_OS_GNU_KFREEBSD
+#endif
+#ifdef IUTEST_OS_HAIKU
+#  define GTEST_OS_HAIKU                IUTEST_OS_HAIKU
 #endif
 #ifdef IUTEST_OS_SOLARIS
 #  define GTEST_OS_SOLARIS              IUTEST_OS_SOLARIS
@@ -208,6 +224,23 @@
 #endif
 #ifdef GTEST_OS_FREEBSD
 #  define IUTEST_OS_FREEBSD             GTEST_OS_FREEBSD
+#endif
+// Keep compiler-based detection when an older Google Test does not identify the OS.
+#ifdef GTEST_OS_OS2
+#  undef IUTEST_OS_OS2
+#  define IUTEST_OS_OS2                 GTEST_OS_OS2
+#endif
+#ifdef GTEST_OS_DRAGONFLY
+#  undef IUTEST_OS_DRAGONFLY
+#  define IUTEST_OS_DRAGONFLY           GTEST_OS_DRAGONFLY
+#endif
+#ifdef GTEST_OS_GNU_KFREEBSD
+#  undef IUTEST_OS_GNU_KFREEBSD
+#  define IUTEST_OS_GNU_KFREEBSD        GTEST_OS_GNU_KFREEBSD
+#endif
+#ifdef GTEST_OS_HAIKU
+#  undef IUTEST_OS_HAIKU
+#  define IUTEST_OS_HAIKU               GTEST_OS_HAIKU
 #endif
 #ifdef GTEST_OS_SOLARIS
 #  define IUTEST_OS_SOLARIS             GTEST_OS_SOLARIS

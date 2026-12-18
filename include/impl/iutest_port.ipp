@@ -254,7 +254,7 @@ IUTEST_IPP_INLINE char GetPathSeparator() IUTEST_CXX_NOEXCEPT_SPEC
 
 IUTEST_IPP_INLINE bool IsPathSeparator(char c) IUTEST_CXX_NOEXCEPT_SPEC
 {
-#ifdef IUTEST_OS_WINDOWS
+#if defined(IUTEST_OS_WINDOWS) || defined(IUTEST_OS_OS2)
     if( c == '\\' )
     {
         return true;
@@ -266,14 +266,13 @@ IUTEST_IPP_INLINE bool IsPathSeparator(char c) IUTEST_CXX_NOEXCEPT_SPEC
 IUTEST_IPP_INLINE bool IsAltPathSeparator(char c) IUTEST_CXX_NOEXCEPT_SPEC
 {
 #ifdef IUTEST_OS_WINDOWS
-    if( c == '/' )
-    {
-        return true;
-    }
+    return c == '/';
+#elif defined(IUTEST_OS_OS2)
+    return c == '\\';
 #else
     IUTEST_UNUSED_VAR(c);
-#endif
     return false;
+#endif
 }
 
 IUTEST_IPP_INLINE const char* FindLastPathSeparator(const char* path, size_t length) IUTEST_CXX_NOEXCEPT_SPEC

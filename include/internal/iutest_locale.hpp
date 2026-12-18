@@ -19,6 +19,9 @@
 // include
 #include "iutest_stdlib.hpp"
 #include <locale>
+#if defined(IUTEST_OS_HAIKU)
+#  include <strings.h>
+#endif
 
 namespace iutest {
 namespace detail
@@ -61,7 +64,15 @@ private:
     }
     bool SetLocale(int category, const char* locale)
     {
-        m_valid = (setlocale(category, locale) != NULL);
+        const char* result = setlocale(category, locale);
+        m_valid = (result != NULL);
+#if defined(IUTEST_OS_HAIKU)
+        // Haiku reports the current locale even when ICU rejects a category change.
+        if( m_valid && category != LC_ALL && locale != NULL && *locale != '\0' && strcmp(result, locale) != 0 )
+        {
+            m_valid = strcmp(result, "POSIX") == 0 && strcasecmp(locale, "C") == 0;
+        }
+#endif
         return m_valid;
     }
 protected:

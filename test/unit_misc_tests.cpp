@@ -115,6 +115,16 @@ IUTEST(UnitFileLoacation, NullFilePath)
     IUTEST_EXPECT_STREQ("unknown file", ::iutest::detail::FormatCompilerIndependentFileLocation(NULL, -1));
 }
 
+#if defined(IUTEST_OS_HAIKU)
+IUTEST(UnitLocaleTest, RejectsInvalidLocale)
+{
+    const ::std::string origin = setlocale(LC_CTYPE, NULL);
+    ::iutest::detail::ScopedLocale loc(LC_CTYPE, "iutest_invalid_locale.UTF-8");
+    IUTEST_EXPECT_FALSE(loc);
+    IUTEST_EXPECT_STREQ(origin, setlocale(LC_CTYPE, NULL));
+}
+#endif
+
 #if IUTEST_HAS_PARAM_TEST && IUTEST_HAS_REGEX && IUTEST_HAS_COMBINE
 
 class UnitLocaleTest : public ::iutest::TestWithParam<iutest::tuples::tuple<const char*, const char*>> {};
