@@ -15,6 +15,11 @@
 #ifndef INCG_IRIS_IUTEST_GENPARAMS_HPP_7845F59A_825C_426A_B451_573245408998_
 #define INCG_IRIS_IUTEST_GENPARAMS_HPP_7845F59A_825C_426A_B451_573245408998_
 
+#include "iutest_port.hpp"
+#if IUTEST_HAS_EXCEPTIONS
+#include <stdexcept>
+#endif
+
 #if IUTEST_HAS_PARAM_TEST
 
 namespace iutest {
@@ -1436,14 +1441,54 @@ IIUT_DECL_PAIRWISE_HOLDER_(9);
 
 #if IUTEST_HAS_VALUESGEN
 
+template<typename T, typename Generator, bool Unique>
+struct iuValuesParamGenerator
+{
+    static void Generate(::std::vector<T>& params, const Generator& generator)
+    {
+        ::std::generate(params.begin(), params.end(), generator);
+    }
+};
+
+template<typename T, typename Generator>
+struct iuValuesParamGenerator<T, Generator, true>
+{
+    static void Generate(::std::vector<T>& params, Generator generator)
+    {
+        size_t count = 0;
+        for( ; count < params.size(); ++count )
+        {
+            bool inserted = false;
+            for( size_t attempt = 0; attempt < 1000; ++attempt )
+            {
+                T value = generator();
+                if( ::std::find(params.begin(), params.begin() + count, value) == params.begin() + count )
+                {
+                    params[count] = value;
+                    inserted = true;
+                    break;
+                }
+            }
+            if( !inserted )
+            {
+#if IUTEST_HAS_EXCEPTIONS
+                throw ::std::runtime_error("ValuesGenUnique could not generate the requested number of unique values");
+#else
+                IUTEST_LOG_(FATAL) << "ValuesGenUnique could not generate the requested number of unique values";
+#endif
+            }
+        }
+    }
+};
+
 /**
  * @brief   パラメータ生成器
  * @tparam G    = パラメータ生成器
 */
-template<typename StdGenerator>
+template<typename StdGenerator, bool Unique = false>
 class iuValuesParamsGeneratorHolder
 {
-    typedef iuValuesParamsGeneratorHolder<StdGenerator> _Myt;
+    typedef iuValuesParamsGeneratorHolder<StdGenerator, Unique> _Myt;
 public:
     iuValuesParamsGeneratorHolder(size_t num, const StdGenerator& g)
         : m_num(num), m_g(g)
@@ -1453,7 +1498,7 @@ public:
     operator iuIParamGenerator<T>* () const
     {
         ::std::vector<T> params(m_num);
-        ::std::generate(params.begin(), params.end(), m_g);
+        iuValuesParamGenerator<T, StdGenerator, Unique>::Generate(params, m_g);
         return new iuValuesInParamsGenerator<T>( params );
     }
 

@@ -416,11 +416,14 @@ IUTEST_INSTANTIATE_TEST_SUITE_P(A, TestP
       <br />
       また、特定の値を除いた乱数をパラメータにするなどフィルタリングにも対応しています。<br />
       この場合、::iutest::ValuesGen と ::iutest::RandomGenerator を使用します。<br />
+      生成値の重複を除外する場合は ::iutest::ValuesGenUnique を使用します。operator== で比較し、新しい値を 1000 回の試行で得られない場合はエラーになります。<br />
 <div class="source">
 <pre class="brush:cpp">
 bool Filter(int n) { return n != 100 &amp;&amp; n != 500 &amp;&amp; n != 1000; }
 IUTEST_INSTANTIATE_TEST_SUITE_P(A, TestP
     , ::iutest::ValuesGen( 5,  ::iutest::RandomGenerator&lt;int&gt;(&amp;Filter) ) );
+IUTEST_INSTANTIATE_TEST_SUITE_P(B, TestP
+    , ::iutest::ValuesGenUnique(5, ::iutest::RandomGenerator&lt;int&gt;(&amp;Filter)) );
 </pre>
 </div>
       <br />
