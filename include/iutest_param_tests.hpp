@@ -488,6 +488,17 @@ inline detail::iuValuesParamsGeneratorHolder<StdGenerator> IUTEST_ATTRIBUTE_UNUS
 }
 
 /**
+ * @brief   重複値を除外するユーザー定義ジェネレータ利用パラメータ
+ * @param   generator = ::std::generate function
+*/
+template<typename StdGenerator>
+inline detail::iuValuesParamsGeneratorHolder<StdGenerator, true> IUTEST_ATTRIBUTE_UNUSED_
+ValuesGenUnique(size_t num, const StdGenerator& generator)
+{
+    return detail::iuValuesParamsGeneratorHolder<StdGenerator, true>(num, generator);
+}
+
+/**
  * @brief   乱数ジェネレータ
  * @details ValuesGen の Generator として利用します
  * @param   filter  = フィルター関数(bool ()(T))

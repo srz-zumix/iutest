@@ -30,6 +30,61 @@ public:
     };
 };
 
+struct ValuesGenEqualityOnly
+{
+    int value;
+    explicit ValuesGenEqualityOnly(int n=0) : value(n) {}
+    bool operator == (const ValuesGenEqualityOnly& rhs) const { return value == rhs.value; }
+};
+
+struct ValuesGenUniqueSequence
+{
+    int index;
+    ValuesGenUniqueSequence() : index(0) {}
+    ValuesGenEqualityOnly operator ()()
+    {
+        static const int values[] = { 2, 1, 2, 3 };
+        const int value = values[index < 4 ? index : 3];
+        ++index;
+        return ValuesGenEqualityOnly(value);
+    }
+};
+
+struct ValuesGenConstant
+{
+    int operator ()() const { return 1; }
+};
+
+struct ValuesGenNonComparable
+{
+    int value;
+    explicit ValuesGenNonComparable(int n=0) : value(n) {}
+};
+
+struct ValuesGenNonComparableSequence
+{
+    int value;
+    ValuesGenNonComparableSequence() : value(0) {}
+    ValuesGenNonComparable operator ()() { return ValuesGenNonComparable(value++); }
+};
+
+#if IUTEST_HAS_EXCEPTIONS
+::std::string GenerateInsufficientUniqueValues()
+{
+    try
+    {
+        ::iutest::detail::iuIParamGenerator<int>* params =
+            ::iutest::ValuesGenUnique(2, ValuesGenConstant());
+        delete params;
+    }
+    catch( const ::std::runtime_error& error )
+    {
+        return error.what();
+    }
+    return ::std::string();
+}
+#endif
+
 IUTEST_P(ValuesGenTest, Test)
 {
     const int v = GetParam();
@@ -37,6 +92,57 @@ IUTEST_P(ValuesGenTest, Test)
 }
 
 IUTEST_INSTANTIATE_TEST_SUITE_P(A, ValuesGenTest, ::iutest::ValuesGen(5, ValuesGenTest::Gen(0)));
+
+IUTEST(ValuesGenUniqueTest, RemovesDuplicatesAndKeepsOrder)
+{
+    ::iutest::detail::iuIParamGenerator<ValuesGenEqualityOnly>* params =
+        ::iutest::ValuesGenUnique(3, ValuesGenUniqueSequence());
+    params->Begin();
+    IUTEST_ASSERT_FALSE(params->IsEnd());
+    IUTEST_EXPECT_EQ(2, params->GetCurrent().value);
+    params->Next();
+    IUTEST_EXPECT_EQ(1, params->GetCurrent().value);
+    params->Next();
+    IUTEST_EXPECT_EQ(3, params->GetCurrent().value);
+    params->Next();
+    IUTEST_EXPECT_TRUE(params->IsEnd());
+    delete params;
+}
+
+IUTEST(ValuesGenUniqueTest, ValuesGenStillAllowsDuplicates)
+{
+    ::iutest::detail::iuIParamGenerator<int>* params =
+        ::iutest::ValuesGen(3, ValuesGenConstant());
+    params->Begin();
+    for( int i = 0; i < 3; ++i )
+    {
+        IUTEST_ASSERT_FALSE(params->IsEnd());
+        IUTEST_EXPECT_EQ(1, params->GetCurrent());
+        params->Next();
+    }
+    IUTEST_EXPECT_TRUE(params->IsEnd());
+    delete params;
+}
+
+IUTEST(ValuesGenUniqueTest, ValuesGenDoesNotRequireEquality)
+{
+    ::iutest::detail::iuIParamGenerator<ValuesGenNonComparable>* params =
+        ::iutest::ValuesGen(2, ValuesGenNonComparableSequence());
+    params->Begin();
+    IUTEST_EXPECT_EQ(0, params->GetCurrent().value);
+    params->Next();
+    IUTEST_EXPECT_EQ(1, params->GetCurrent().value);
+    delete params;
+}
+
+#if IUTEST_HAS_EXCEPTIONS
+IUTEST(ValuesGenUniqueTest, FailsWhenNotEnoughDistinctValues)
+{
+    IUTEST_EXPECT_STREQ(
+        "ValuesGenUnique could not generate the requested number of unique values",
+        GenerateInsufficientUniqueValues().c_str());
+}
+#endif
 
 #if IUTEST_HAS_LAMBDA && IUTEST_HAS_CXX_HDR_RANDOM
 
