@@ -1405,11 +1405,13 @@ ExplainMatch(M& matcher, const U& actual, MatchResultListener* listener)
 }
 
 template<typename M, typename U>
-typename iutest_type_traits::disable_if<has_match_explanation<M, U, MatchResultListener>::value, bool>::type
+typename iutest_type_traits::disable_if<
+    has_match_explanation<M, U, MatchResultListener>::value, bool>::type ExplainMatch(
+        M& matcher, const U& actual, MatchResultListener* listener)
 #else
-bool
+bool ExplainMatch(
+    M& matcher, const U& actual, MatchResultListener* listener)
 #endif
-ExplainMatch(M& matcher, const U& actual, MatchResultListener* listener)
 {
     ::std::ostringstream ignored;
     return ExplainMatch(matcher, actual, listener->IsInterested() ? listener->stream() : &ignored);
